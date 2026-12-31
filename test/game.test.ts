@@ -91,7 +91,7 @@ test("武器と配当、経過時間ごとの距離", () => {
   }
 });
 test("壁の間隔と破壊音の高さは5枚目と9枚目だけで切り替わる", () => {
-  assert.equal(wallBeats.length, 16);
+  assert.equal(wallBeats.length, 20);
   assert.equal(wallBeats[0].at, 0.8);
   for (const [i, { at, pitchStep }] of wallBeats.entries()) {
     assert.equal(pitchStep, i < 4 ? 0 : i < 8 ? 4 : 7);
@@ -99,7 +99,7 @@ test("壁の間隔と破壊音の高さは5枚目と9枚目だけで切り替わ
     const gap = at - wallBeats[i - 1].at;
     assert(Math.abs(gap - (i < 4 ? 0.315 : i < 8 ? 0.21 : 0.075)) < 1e-9);
   }
-  assert(Math.abs(roofStart - wallBeats[15].at - 0.075) < 1e-9);
+  assert(Math.abs(roofStart - wallBeats[19].at - 0.075) < 1e-9);
   assert(roofStart < roofTime);
   assert(roofTime < lottery(0, 0).stop);
 });

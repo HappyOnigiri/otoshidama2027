@@ -171,7 +171,7 @@ const wallBeats: { at: number; pitchStep: number }[] = [];
 for (const [count, gap, pitchStep] of [
   [4, 0.315, 0],
   [4, 0.21, 4],
-  [8, 0.075, 7],
+  [12, 0.075, 7],
 ]) {
   for (let i = 0; i < count; i++) {
     const previous = last(wallBeats);
