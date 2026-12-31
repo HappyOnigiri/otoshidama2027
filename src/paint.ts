@@ -36,7 +36,7 @@ type Art = Record<string, Picture> & {
     badgeY: number;
     plate: Picture;
   };
-  numerals: Numerals;
+  numerals: { white: Numerals; gold: Numerals };
   bursts: Record<
     "frozen" | "thaw" | "blaze" | "roof" | "clouds" | "orbit",
     Stamp

@@ -1,5 +1,5 @@
 import {
-  type Color,
+  curve,
   H,
   type Numerals,
   P,
@@ -10,10 +10,8 @@ import {
   c,
   fade,
   heavy,
-  horizontal,
   jp,
   layer,
-  line,
   reduce,
   star,
   text,
@@ -22,156 +20,77 @@ import {
 import { canvas, game } from "./dom.ts";
 import { type Flight, beyond, distance, int } from "./rules.ts";
 
-// 季節の飾りと金文字は起動時に描く。飛行中は枠を固定し、数字だけを中央から弾ませる。
-function makeNumerals() {
-  const size = 90,
-    glyphs: Numerals = {};
+// 数字は白と金の2組を起動時に用意し、金額が止まった瞬間に切り替える。
+function makeNumerals(gold: boolean) {
+  const glyphs: Numerals = {};
   for (const ch of "0123456789,兆円") {
-    const unit = ch === "円" || ch === "兆";
+    const yen = ch === "円";
     const glyph = buffer(
       120,
       136,
       () => {
-        const baseline = unit ? (ch === "円" ? 70 : 65) : 63;
-        const fs = unit ? (ch === "円" ? 66 : 86) : size;
-        const font = unit ? jp : heavy;
-        const grad = vertical(
-          28,
-          75,
-          "#fffdeb",
-          "#fff9ab",
-          "#ffed58",
-          "#ffba17",
-          "#ffdc52",
-        );
-        text(ch, 60, baseline + 4, fs, "#ac3911", 110, "#721319", 7, font);
-        text(ch, 60, baseline, fs, grad, 110, "#ffeca2", 2, font);
+        const fill = gold
+          ? vertical(26, 96, "#fffdea", "#fff193", "#ffca2b", "#ffea74")
+          : "#fff9e7";
+        const size = yen ? 54 : 90,
+          y = yen ? 80 : 62,
+          font = yen || ch === "兆" ? jp : heavy;
+        text(ch, 60, y + 4, size, "#90132a", 110, "#90132a", 7, font);
+        text(ch, 60, y, size, fill, 110, "#ae1126", 4, font);
       },
       1.6,
     );
     glyphs[ch] = {
       glyph,
-      advance: ch === "," ? 32 : ch === "兆" ? 98 : ch === "円" ? 76 : 84,
+      advance: ch === "," ? 32 : ch === "兆" ? 98 : yen ? 62 : 84,
     };
   }
   return glyphs;
 }
+
+const navy = "#16172e";
 function moneyPanel(w: number, h: number, density: number) {
-  const pad = 12,
-    cx = w / 2;
   return buffer(
-    w + 2 * pad,
-    h + 50,
+    w,
+    h,
     () => {
-      c.translate(pad, 34);
-      // 金の二重縁と切り落としの隅、紅白の結び飾り。
-      function bevel(
-        inset: number,
-        dy: number,
-        fill: Color,
-        edge: Color,
-        sw: number,
-      ) {
-        const i = inset,
-          j = w - i,
-          b = h - i,
-          k = h * 0.139;
-        line(
-          [
-            i + k,
-            i + dy,
-            j - k,
-            i + dy,
-            j,
-            i + k + dy,
-            j,
-            b - k + dy,
-            j - k,
-            b + dy,
-            i + k,
-            b + dy,
-            i,
-            b - k + dy,
-            i,
-            i + k + dy,
-          ],
-          fill,
-          edge,
-          sw,
-        );
-      }
-      bevel(0, 6, "#341132e0", "#33152bd9", 4);
-      bevel(
-        0,
-        0,
-        vertical(0, h, "#fffadd", "#ffcf50", "#a94008", "#ffab24", "#fff1a2"),
-        "#6e2412",
-        3.5,
+      // かすれを両端に寄せ、落下を隠す中央は朱で塗り切る。
+      c.save();
+      c.scale(w / 390, h / 140);
+      curve(
+        "M10 42L42 31 17 30 329 10 308 18 389 15 367 28 382 32 358 40 385 41 367 52 375 91 340 96 364 101 47 119 16 117 32 109 4 110 20 98 8 87 19 76Z",
+        "#80152c",
       );
-      bevel(
-        6,
-        0,
-        vertical(6, h - 12, "#5f1e47", "#351638", "#240e2f", "#51142e"),
-        "#fff9bb",
-        1.7,
+      curve(
+        "M3 44L88 25 59 32 378 10 351 22 387 19 357 35 376 43 365 86 382 88 271 103 308 95 11 113 29 102 1 105 24 88 10 79 20 60Z",
+        "#d92235",
       );
-      bevel(10, 0, null, "#f7b8448a", 1);
-      for (const sign of [-1, 1]) {
-        layer(cx, 0, 1, 0, () => {
-          c.scale(sign, 1);
-          const end = cx - 15;
-          for (let i = 0; i < 3; i++) {
-            const k = i * 12;
-            line(
-              [end - k, 15, end - k - 9, 15, end - k - 18, 29],
-              null,
-              "#ffc85b58",
-              2,
-            );
-            line(
-              [end - k, h - 15, end - k - 9, h - 15, end - k - 18, h - 29],
-              null,
-              "#ffc85b58",
-              2,
-            );
-          }
-          star(cx - 6, h * 0.39, 11, "#fff5b2");
-          const r = Math.min(w * 0.145, 85);
-          line(
-            [r - 5, -10, r + 36, -14, r + 27, 0, r + 36, 14, r - 5, 12],
-            "#b6142c",
-            "#ffc34e",
-            2.7,
-          );
-          line([r + 1, 13, r + 9, 21, r - 8, 21], "#781229");
-          star(r + 17, 0, 7, "#ffef91");
-        });
-      }
-      // 同じ枠の下段に距離。桁が増えても数字と上下の位置を変えない。
-      const split = h * 0.66;
-      const gold = horizontal(
-        12,
-        w - 24,
-        "#f3bd4400",
-        "#ffce65af",
-        "#fff1b5",
-        "#ffce65af",
-        "#f3bd4400",
+      curve(
+        "M2 38L164 16 39 36ZM256 108L389 90 357 101ZM0 120L157 107 42 119Z",
+        "#ffda71",
       );
-      box(12, split, w - 24, 1.6, 0, gold);
-      const r = Math.min(w * 0.145, 85);
+      c.restore();
+      const unit = Math.min(w / 390, h / 108);
       box(
-        cx - r,
-        -22,
-        r * 2,
-        44,
-        12,
-        vertical(-22, 44, "#ff5234", "#d50b25", "#990f2b"),
-        "#610e26",
-        6,
+        w / 2 - 39 * unit,
+        h * 0.12 - 11 * unit,
+        78 * unit,
+        22 * unit,
+        11 * unit,
+        navy,
       );
-      box(cx - r, -22, r * 2, 44, 12, null, "#ffd76a", 3);
-      text("お年玉", cx, -1, 26, "#fffadb", r * 1.63, "#a9191e", 3, heavy);
+      text(
+        "お年玉",
+        w / 2,
+        h * 0.12,
+        14 * unit,
+        "#fff9e7",
+        66 * unit,
+        null,
+        0,
+        heavy,
+      );
+      box(w * 0.16, h * 0.79, w * 0.68, h * 0.21, h * 0.105, navy);
     },
     density,
   );
@@ -181,10 +100,11 @@ function prepareHud() {
   const safe =
     ((parseFloat(style.getPropertyValue("--safe-bottom")) || 0) * H) /
     game.clientHeight;
-  const w = Math.min(W * (P ? 0.927 : 0.715), P ? 610 : 755),
+  const w = Math.min(W * (P ? 0.96 : 0.62), P ? 610 : 755),
     h = H * 0.173,
     y = H - h - Math.max(0.036 * H, safe + 9);
-  if (!art.numerals) art.numerals = makeNumerals();
+  if (!art.numerals)
+    art.numerals = { white: makeNumerals(false), gold: makeNumerals(true) };
   art.hud = {
     w,
     h,
@@ -196,72 +116,66 @@ function prepareHud() {
     plate: moneyPanel(w, h, Math.min(2.4, canvas.width / W)),
   };
 }
+
 function countHUD(g: Flight, t: number) {
   const m = distance(g, t),
-    { w, h, y, plate } = art.hud;
-  const amount = beyond(g) && t >= g.stop ? "5000兆円" : int(m * 100) + "円";
+    stopped = t >= g.stop;
+  const { w, h, y, plate } = art.hud;
+  const amount = beyond(g) && stopped ? "5000兆円" : int(m * 100) + "円";
   const range = m >= 100000 ? int(Math.floor(m / 1000)) + " km" : int(m) + " m";
+  const digits = stopped ? art.numerals.gold : art.numerals.white;
   const at = g.anchors.findLast(([when]) => when <= t)?.[0] ?? -1;
-  const bump = reduce
-    ? 0
-    : Math.max(0, 1 - (t - at) / 0.255, 1 - Math.abs(t - g.stop) / 0.32);
+  const bump = reduce ? 0 : Math.max(0, 1 - (t - at) / (stopped ? 0.32 : 0.2));
   const cx = W / 2;
-  c.drawImage(plate, cx - w / 2 - 12, y - 34, w + 24, h + 50);
-  let len = 0;
-  for (const ch of amount) len += art.numerals[ch].advance;
-  const sy = Math.min(h / 172, (w - 44) / 316);
-  const sx = Math.min(sy * (1 + 0.1 * bump), (w - 40) / len);
-  const height =
-    Math.min(sy, Math.max(h / 333, sx * 1.58)) * (1 + 0.085 * bump);
-  c.save();
-  c.translate(cx, y + h * 0.379);
-  c.scale(sx, height);
-  let left = -len * 0.5;
-  for (const ch of amount) {
-    const { glyph, advance } = art.numerals[ch];
-    c.drawImage(glyph, left + advance / 2 - 60, -68, 120, 136);
-    left += advance;
+  c.drawImage(plate, cx - w / 2, y, w, h);
+
+  // 桁が増えた直後だけ筆先を右に払う。画面回転後も飛行時刻から復元する。
+  if (!reduce && !stopped && m > 0) {
+    const threshold = 10 ** Math.floor(Math.log10(m));
+    if (distance(g, t - 0.18) < threshold) {
+      const reach = distance(g, t - 0.09) < threshold ? 1 : 0.84;
+      layer(cx + w * 0.36, y + h * 0.34, 1, 0, () => {
+        c.scale((w * reach) / 390, h / 140);
+        curve("M0 0L61 -19 40 -7 58 -10 4 14Z", "#d92235");
+      });
+    }
   }
-  c.restore();
-  const rY = y + h * 0.797,
-    fs = Math.min(27, h * 0.165);
-  c.save();
-  c.font = "400 " + fs + "px " + heavy;
-  const labelW = fs * 2.55;
-  const rw = Math.min(w - 52 - labelW, c.measureText(range).width),
-    x = cx - (labelW + rw) * 0.5;
+
+  let len = 0;
+  for (const ch of amount) len += digits[ch].advance;
+  const sy = Math.min(h / 172, w / 480);
+  const sx = Math.min(sy * (1 + 0.08 * bump), (w * 0.83) / len);
+  const height = Math.min(sy, Math.max(h / 320, sx * 1.58)) * (1 + 0.08 * bump);
+  layer(cx, y + h * 0.465, 1, -Math.atan((0.145 * h) / w), () => {
+    c.scale(sx, height);
+    let left = -len * 0.5;
+    for (const ch of amount) {
+      const { glyph, advance } = digits[ch];
+      c.drawImage(glyph, left + advance / 2 - 60, -68, 120, 136);
+      left += advance;
+    }
+  });
   text(
-    "飛距離",
-    x + labelW * 0.41,
-    rY,
-    fs * 0.775,
-    "#ffd779",
-    labelW * 0.91,
+    "飛距離  " + range,
+    cx,
+    y + h * 0.89,
+    Math.min(h * 0.145, w * 0.044),
+    "#fff9e7",
+    w * 0.61,
     null,
     0,
-    jp,
+    heavy,
   );
-  text(range, x + labelW + rw * 0.5, rY, fs, "#fffaf4", rw, null, 0, heavy);
-  c.restore();
-  if (bump > 0)
+  if (stopped && bump > 0)
     fade(bump, () => {
       for (const side of [-1, 1]) {
-        const edge = cx + side * (w * 0.5 - 14);
         star(
-          edge,
-          y + h * (side === 1 ? 0.17 : 0.83),
-          h * (0.08 + bump * 0.115),
-          "#fffbc7",
-          0.27,
-        );
-        star(
-          edge - 20 * side,
-          y + h * (side === 1 ? 0.09 : 0.91),
-          h * 0.068,
-          "#fff",
+          cx + side * w * 0.447,
+          y + h * (side === 1 ? 0.25 : 0.68),
+          h * 0.093,
+          "#fff2a2",
         );
       }
     });
 }
-
 export { countHUD, prepareHud };
