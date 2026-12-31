@@ -136,7 +136,7 @@ function opening(g: Flight, t: number, m: Motion) {
     cy = 0.42 * H,
     h = Math.min(W * 0.608, H * 0.466),
     u = t - hitTime;
-  if (t < wallBeats[0]) {
+  if (t < wallBeats[0].at) {
     c.drawImage(art.aim, 0, 0, W, H);
     const z = cut((t - 0.26) / 0.29);
     mel(
@@ -150,12 +150,12 @@ function opening(g: Flight, t: number, m: Motion) {
     if (t < 0.43) flash(t - 0.26, 0.18);
   }
   if (t > 0.65) {
-    const i = wallBeats.findLastIndex((at) => t >= at);
-    const dt = i < 0 ? 0 : t - wallBeats[i];
+    const i = wallBeats.findLastIndex(({ at }) => t >= at);
+    const dt = i < 0 ? 0 : t - wallBeats[i].at;
     const interval =
-      i < 0 ? 0.15 : (wallBeats[i + 1] ?? roofStart) - wallBeats[i];
+      i < 0 ? 0.15 : (wallBeats[i + 1]?.at ?? roofStart) - wallBeats[i].at;
     const p = cut(dt / interval),
-      rapid = i >= 2;
+      rapid = i >= 4;
     const impact = reduce ? 0 : Math.sin(dt * 91) * (1 - ease(dt / 0.175));
     const px = cx + impact * 7,
       py = cy + impact * 11;
@@ -197,15 +197,13 @@ function opening(g: Flight, t: number, m: Motion) {
       }
       debris(px, py, h * 0.69, rapid ? 0.05 + p * 0.55 : dt * 1.86, "", true);
       tunnel(px, py, m.path, 0.9 * (1 - m.brake));
-      const theta =
-        g.spin *
-        (1.9 * ease((t - 0.8) / 0.68) +
-          1.37 * ease((t - 1.47) / 0.35) +
-          TAU * 2 * cut((t - wallBeats[2]) / (roofStart - wallBeats[2])));
+      // 壁ごとの回転量を揃え、破壊のテンポに合わせて回転も速める。
+      const turns = 2.5 * (Math.max(0, i + p) / wallBeats.length);
+      const theta = g.spin * TAU * turns;
       rushMel(
         cx + (reduce ? 0 : Math.sin(t * 15) * h * 0.08 + m.side * W * 0.039),
         cy - H * 0.139 * m.lift,
-        h * (0.67 + 0.28 * ease((t - 0.8) / 0.16)),
+        h * (0.67 + 0.28 * ease((t - wallBeats[0].at) / 0.16)),
         i === 0 ? 0 : i === 1 ? 4 : 1,
         reduce ? 0 : theta,
         m,
@@ -213,11 +211,11 @@ function opening(g: Flight, t: number, m: Motion) {
       if (i >= 1)
         burstLabel(
           art.bursts.walls[rapid ? 1 : 0],
-          t - wallBeats[rapid ? 2 : 1],
+          t - wallBeats[rapid ? 4 : 1].at,
         );
     });
   }
-  if (t < wallBeats[1]) burstLabel(art.bursts.tools[g.w], u);
+  if (t < wallBeats[1].at) burstLabel(art.bursts.tools[g.w], u);
   flash(u, 0.106);
 }
 function prepareRoof(a: Picture) {

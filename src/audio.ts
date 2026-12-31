@@ -149,13 +149,11 @@ function playFX(g: Flight) {
   sample(tool[2], hitTime, 1.14, tool[3]);
   sample("skyKick", hitTime, 0.93);
   sample("skySoar", hitTime + 0.11, 0.54, 1.12);
-  wallBeats.forEach((at, i) => {
-    const rapid = i >= 2;
-    // 連打が増えても音程の上限は従来の8枚目に合わせる。
-    const pitchStep = i < 4 ? i : 3 + (4 * (i - 3)) / (wallBeats.length - 4);
-    const gap = (wallBeats[i + 1] ?? roofTime) - at;
+  wallBeats.forEach(({ at, pitchStep }, i) => {
+    const rapid = i >= 4;
+    const gap = (wallBeats[i + 1]?.at ?? roofTime) - at;
     const length = Math.min(0.365, gap * 1.62);
-    if (!rapid) sample("pageTurn", at - 0.114, 0.86, 1.72 + i * 0.08, 0.33);
+    if (!rapid) sample("pageTurn", at - 0.114, 0.86, 1.72, 0.33);
     sample(
       i % 2 ? "skyCrash" : "skyClap",
       at,

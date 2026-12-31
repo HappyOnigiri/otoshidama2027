@@ -129,17 +129,22 @@ const hitTime = 0.58,
   blazeTime = 39.5 * beat,
   orbitTime = 43 * beat;
 const metreBeats = [0.8, 1.47, 2.06, 2.54, 2.91, 3.18, 3.41, 3.59, 3.74, 3.88];
-// 連続破壊からは壁のテンポと金額の刻みを切り離す。
-const wallBeats = [metreBeats[0], metreBeats[1], 1.8, 2.012];
-// 4枚目までの間隔を保ち、直前の約1.5倍速で4枚、従来の最高速で8枚。
-for (const [count, gap] of [
-  [4, 0.14],
-  [8, 0.075],
+// 5枚目と9枚目に入る間隔から、テンポと破壊音の高さを同時に切り替える。
+const wallBeats: { at: number; pitchStep: number }[] = [];
+for (const [count, gap, pitchStep] of [
+  [4, 0.315, 0],
+  [4, 0.21, 4],
+  [8, 0.075, 7],
 ]) {
-  const start = last(wallBeats)!;
-  for (let i = 1; i <= count; i++) wallBeats.push(start + i * gap);
+  for (let i = 0; i < count; i++) {
+    const previous = last(wallBeats);
+    wallBeats.push({
+      at: previous ? previous.at + gap : metreBeats[0],
+      pitchStep,
+    });
+  }
 }
-const roofStart = last(wallBeats)! + 0.075,
+const roofStart = last(wallBeats)!.at + 0.075,
   roofTime = roofStart + 0.1;
 const fallDuration = 0.88,
   emptyBeat = 0.17;
@@ -253,7 +258,7 @@ function level(m: number) {
 type Impact = { at: number; hold: number; force: number; span: number };
 function impacts(hits: number[], stop: number): Impact[] {
   return [
-    ...wallBeats.slice(0, 3).map((at, i) => ({
+    ...wallBeats.slice(0, 3).map(({ at }, i) => ({
       at,
       hold: 0.085,
       force: 0.51 + i * 0.105,

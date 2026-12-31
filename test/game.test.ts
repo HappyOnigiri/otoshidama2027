@@ -84,14 +84,16 @@ test("武器と配当、経過時間ごとの距離", () => {
     }
   }
 });
-test("最初の4枚の時刻を保ち、約1.5倍速で4枚、高速で8枚を破ってから屋根を抜ける", () => {
-  assert.deepEqual(wallBeats.slice(0, 4), [0.8, 1.47, 1.8, 2.012]);
+test("壁の間隔と破壊音の高さは5枚目と9枚目だけで切り替わる", () => {
   assert.equal(wallBeats.length, 16);
-  for (let i = 4; i < wallBeats.length; i++) {
-    const gap = wallBeats[i] - wallBeats[i - 1];
-    assert(Math.abs(gap - (i < 8 ? 0.14 : 0.075)) < 1e-9);
+  assert.equal(wallBeats[0].at, 0.8);
+  for (const [i, { at, pitchStep }] of wallBeats.entries()) {
+    assert.equal(pitchStep, i < 4 ? 0 : i < 8 ? 4 : 7);
+    if (i === 0) continue;
+    const gap = at - wallBeats[i - 1].at;
+    assert(Math.abs(gap - (i < 4 ? 0.315 : i < 8 ? 0.21 : 0.075)) < 1e-9);
   }
-  assert(Math.abs(roofStart - wallBeats[15] - 0.075) < 1e-9);
+  assert(Math.abs(roofStart - wallBeats[15].at - 0.075) < 1e-9);
   assert(roofStart < roofTime);
   assert(roofTime < lottery(0, 0).stop);
 });
