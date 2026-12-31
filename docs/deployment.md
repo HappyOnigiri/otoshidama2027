@@ -10,6 +10,14 @@ Node.js 24 で npm ci と npm run build を実行し、dist を配信する。
 Vercel CLI を使う場合は最初に `vercel whoami` を実行する。
 アカウントが `nodemeld-2236` と異なる場合は操作を止めて報告する。
 
+## 共有画像とアイコン
+
+[共有画像](/public/ogp.jpg) と [favicon](/src/media/images/favicon.png) を使用する。
+favicon は HTML に埋め込む。
+OGP と X カードの URL はビルド時に VERCEL_PROJECT_PRODUCTION_URL、未設定なら VERCEL_URL から生成する。
+独自ドメインを指定する場合や Vercel 以外で公開する場合は、ビルド時に SITE_URL に https から始まる公開 URL を指定する。
+どれも未設定のローカル環境ではルート相対パスを使う。
+
 ## 公開前の確認
 
 - 公開ビルドに debug.html とデバッグメニューが含まれず、URL の demo 指定も無効なことを確認する。

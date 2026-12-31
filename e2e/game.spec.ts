@@ -104,6 +104,7 @@ test("武器選択からリザルト、保存、リプレイまで", async ({
   expect(msg?.includes("お試し")).toBe(debug);
   const post = new URL((await page.locator("#post").getAttribute("href"))!);
   expect(post.searchParams.get("text")).toBe(msg);
+  expect(post.searchParams.get("url")).toBe(origin + "/");
   const saved = page.waitForEvent("download");
   await page.locator("#save").click();
   expect((await saved).suggestedFilename()).toMatch(/\.png$/);

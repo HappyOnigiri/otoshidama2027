@@ -180,7 +180,10 @@ function finish() {
   }
   $("status").textContent = postText(g);
   $("post").href =
-    "https://twitter.com/intent/tweet?text=" + encodeURIComponent(postText(g));
+    "https://twitter.com/intent/tweet?text=" +
+    encodeURIComponent(postText(g)) +
+    "&url=" +
+    encodeURIComponent(location.origin + "/");
   audioScene();
   payoff(g.tier);
   setMode("result");
