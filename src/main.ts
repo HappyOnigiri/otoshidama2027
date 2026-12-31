@@ -155,7 +155,7 @@ function pick(demo: number | null = null) {
   preparePicker(choices, fire);
 
   delete art.win;
-  $("status").textContent = "武器を選べぇぇぇぇ！";
+  $("status").textContent = "武器を選べ！";
   $("post").removeAttribute("href");
   audioScene();
   sample("pageTurn", 0, 0.81);

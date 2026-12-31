@@ -1,44 +1,83 @@
 import type { sounds } from "./media.ts";
 
-// くじは武器を決めた瞬間に一度だけ。打音・掛け声・回転は武器別、抽選は共通。
+// くじは武器を決めた瞬間に一度だけ。提示する確率は共通、到達率は武器別。
 const tools: [
-  name: string,
+  name: keyof typeof profiles,
   soundText: string,
   effect: keyof typeof sounds,
   speed: number,
   spin: number,
 ][] = [
-  ["ハンマー", "ドゴォン！", "skyBoom", 0.87, 1],
-  ["バット", "カキーン！", "skyChime", 1.45, -1],
+  ["ちくわ", "ポフッ！", "stampCard", 1.6, 1],
+  ["けん玉", "カポン！", "skyTomMid", 1.24, -1],
   ["ハリセン", "スパァン！", "skyClap", 1.12, 1],
-  ["杵", "ドスン！", "skyKick", 0.78, -1],
-  ["しゃもじ", "ペチン！", "stampCard", 1.32, 1],
+  ["除夜の鐘", "ゴォーン！", "skyCrash", 0.65, -1],
+  ["聖剣・初日の出", "キィン！", "skyChime", 1.32, 1],
   ["フライパン", "ゴイーン！", "skyCrash", 1.25, -1],
   ["長ねぎ", "ペシッ！", "skyClap", 1.64, -1],
   ["マグロ", "ビターン！", "skyBurst", 0.82, 1],
   ["羽子板", "パコーン！", "skyTomMid", 1.45, -1],
   ["ばねパンチ", "ボヨーン！", "driveIgnite", 1.26, 1],
 ];
-// 飛距離はゲーム上のコース。単位は m。行は、到達先・区間の下限・当選率・上限・丸め幅。
-// いずれも「その地点で終わる」率。上の区間を引いたら途中の地点をすべて通る。
-const levels: [
-  name: string,
-  min: number,
-  weight: number,
-  max: number,
-  step: number,
-][] = [
-  ["屋根", 12, 14, 49, 1],
-  ["町の上空", 50, 24, 3775, 1],
-  ["雲の上", 3776, 32, 99999, 1],
-  ["宇宙", 100000, 6, 384399000, 1000],
-  ["月", 384400000, 6, 564400000, 100000],
-  ["火星", 78000000000, 5, 99000000000, 100000],
-  ["木星", 620000000000, 4, 680000000000, 100000],
-  ["土星", 1280000000000, 3, 1590000000000, 100000],
-  ["天王星", 2720000000000, 3, 3065000000000, 100000],
-  ["海王星", 4350000000000, 2, 4850000000000, 100000],
-  ["宇宙の彼方", 50000000000000, 1, 50000000000000, 100000],
+
+// 先頭だけは屋根での終了率、残りは各地点以遠への到達率（％）。
+type Rates = [
+  roof: number,
+  cloud: number,
+  space: number,
+  moon: number,
+  jupiter: number,
+  neptune: number,
+  beyond: number,
+];
+const profiles = {
+  ちくわ: [0, [55, 20, 7, 7, 7, 5, 3]],
+  長ねぎ: [0, [0, 86, 18, 16, 6, 0.5, 0.2]],
+  ハリセン: [0, [1, 98, 12, 10, 4, 0.5, 0.1]],
+  けん玉: [0, [10, 60, 55, 55, 9, 0.5, 0.3]],
+  羽子板: [0, [3, 82, 68, 26, 6, 0.5, 0.1]],
+  フライパン: [0, [14, 62, 30, 24, 13, 3, 1]],
+  ばねパンチ: [0, [12, 55, 46, 45, 43, 1, 0.3]],
+  マグロ: [1, [18, 39, 19, 18, 18, 10, 0.6]],
+  除夜の鐘: [2, [1, 80, 75, 40, 10, 5, 0.4]],
+  "聖剣・初日の出": [3, [0, 100, 100, 80, 40, 6, 4]],
+} satisfies Record<string, [number, Rates]>;
+const rarity = tools.map(([name]) => profiles[name][0]);
+// 月・火星を6:5、木星・土星・天王星を4:3:3に分けても整数になる単位で累積。
+const tickets = 110000;
+const limits = tools.map(([name]) => {
+  const [roof, cloud, space, moon, jupiter, neptune, beyond] = profiles[
+    name
+  ][1].map((v) => Math.round((v * tickets) / 100));
+  const inner = (moon - jupiter) / 11,
+    outer = (jupiter - neptune) / 10;
+  return [
+    roof,
+    tickets - cloud,
+    tickets - space,
+    tickets - moon,
+    tickets - moon + 6 * inner,
+    tickets - jupiter,
+    tickets - jupiter + 4 * outer,
+    tickets - jupiter + 7 * outer,
+    tickets - neptune,
+    tickets - beyond,
+    tickets,
+  ];
+});
+// 飛距離はゲーム上のコース。単位は m。行は、到達先・区間の下限・上限・丸め幅。
+const levels: [name: string, min: number, max: number, step: number][] = [
+  ["屋根", 12, 49, 1],
+  ["町の上空", 50, 3775, 1],
+  ["雲の上", 3776, 99999, 1],
+  ["宇宙", 100000, 384399000, 1000],
+  ["月", 384400000, 564400000, 100000],
+  ["火星", 78000000000, 99000000000, 100000],
+  ["木星", 620000000000, 680000000000, 100000],
+  ["土星", 1280000000000, 1590000000000, 100000],
+  ["天王星", 2720000000000, 3065000000000, 100000],
+  ["海王星", 4350000000000, 4850000000000, 100000],
+  ["宇宙の彼方", 50000000000000, 50000000000000, 100000],
 ];
 const spaceIndex = 3,
   moonIndex = 4,
@@ -69,7 +108,7 @@ function drawWeapons(previous: number[] = [], rnd = Math.random) {
   }
   if (pool.slice(0, 3).every((k) => previous.includes(k)))
     pool[Math.floor(rnd() * 3)] = pool[3];
-  return pool.slice(0, 3);
+  return pool.slice(0, 3).sort((a, b) => rarity[a] - rarity[b]);
 }
 const money = (n: number) => int(n * 100) + "円";
 function prize(n: number, mode: "compact" | "counting" = "compact") {
@@ -188,9 +227,9 @@ function lottery(
   rnd = Math.random,
 ): Flight {
   const demo = preview != null;
-  let p = rnd() * 100;
-  const tier = demo ? preview : levels.findIndex((l) => (p -= l[2]) < 0);
-  const [, base, , limit, step] = levels[tier];
+  const roll = rnd() * tickets;
+  const tier = demo ? preview : limits[w].findIndex((limit) => roll < limit);
+  const [, base, limit, step] = levels[tier];
   const m = demo
     ? tier === 2
       ? limit
@@ -295,6 +334,7 @@ export {
   demos,
   distance,
   drawWeapons,
+  rarity,
   fallDuration,
   freezeTime,
   frostTime,

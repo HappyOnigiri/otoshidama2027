@@ -73,10 +73,13 @@ test("武器選択からリザルト、保存、リプレイまで", async ({
       "aria-pressed",
       "false",
     );
-    await page.locator("#start").click();
     await page.evaluate(() => {
       Math.random = () => 0.06;
     });
+    await page.locator("#start").click();
+    await expect(page.locator(".choice").first()).toHaveAccessibleName(
+      "ちくわ",
+    );
   }
   await mode("idle");
   await expect(page.locator(".choice")).toHaveCount(3);

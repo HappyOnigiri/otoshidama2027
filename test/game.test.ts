@@ -4,6 +4,7 @@ import {
   tools,
   levels,
   drawWeapons,
+  rarity,
   lottery,
   distance,
   level,
@@ -36,10 +37,11 @@ test("カウント中は下位の4桁がゼロでも単位の位置を保つ", (
 });
 test("すべての到達点で最短・最長の演出が30秒以内に終わる", () => {
   let low = 0;
-  for (const [tier, [, , weight]] of levels.entries()) {
+  const weights = [14, 24, 32, 6, 6, 5, 4, 3, 3, 2, 1];
+  for (const [tier, weight] of weights.entries()) {
     for (const p of [0, 0.999999999]) {
       const values = [(low + weight / 2) / 100, p];
-      const g = lottery(0, null, () => values.shift()!);
+      const g = lottery(5, null, () => values.shift()!);
       assert.equal(g.tier, tier);
       assert(g.finish > 0 && g.finish <= 30);
       assert(g.stop < g.finish);
@@ -54,10 +56,6 @@ test("武器と配当、経過時間ごとの距離", () => {
   const rnd = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
   let prior: number[] = [];
-  assert.equal(
-    levels.reduce((p, l) => p + l[2], 0),
-    100,
-  );
   for (let k = 0; k < 25000; k++) {
     const set = drawWeapons(prior, rnd);
     assert(set.some((w) => !prior.includes(w)));
@@ -68,7 +66,7 @@ test("武器と配当、経過時間ごとの距離", () => {
     prior = set;
     const g = lottery(set[0], null, rnd);
     assert.equal(level(g.m), g.tier);
-    assert(g.m <= levels[g.tier][3] && Number.isSafeInteger(g.m * 100));
+    assert(g.m <= levels[g.tier][2] && Number.isSafeInteger(g.m * 100));
     assert(g.finish <= 30);
 
     let prev = 0;
@@ -84,15 +82,10 @@ test("武器と配当、経過時間ごとの距離", () => {
     assert.equal(g.hits.length, Math.min(6, Math.max(0, g.tier - 3)));
   }
   for (let w = 0; w < 10; w++) {
-    for (let p of [
-      0, 0.1899999, 0.19, 0.31, 0.45, 0.69, 0.92, 0.96, 0.99999999,
-    ]) {
-      assert.equal(lottery(w, null, () => p).m, lottery(0, null, () => p).m);
-    }
     for (const [key, tier] of demos) {
       const g = lottery(w, tier);
       assert(postText(g).includes("お試し"));
-      assert.equal(g.m, levels[tier][tier === 2 ? 3 : 1]);
+      assert.equal(g.m, levels[tier][tier === 2 ? 2 : 1]);
       if (key === "jupiter") assert.equal(g.m * 100, 62e12);
     }
   }
@@ -172,17 +165,65 @@ test("貫通ごとの加速・落下時の固定カメラ", () => {
   }
   for (const roll of [0, 0.00001, 0.5, 0.9999999]) {
     const seq = [0.42, roll];
-    const g = lottery(0, null, () => seq.shift()!);
+    const g = lottery(5, null, () => seq.shift()!);
     assert(g.stop >= blazeTime && g.stop < orbitTime);
     assert.equal(distance(g, g.stop), g.m);
   }
 });
-test("大気圏30%、海王星3%、宇宙の彼方1%と5000兆円", () => {
+test("フライパンは大気圏30%、海王星3%、宇宙の彼方1%と5000兆円", () => {
   const outcomes = Array.from({ length: 10000 }, (_, i) =>
-    lottery(0, null, () => (i + 0.5) / 10000),
+    lottery(5, null, () => (i + 0.5) / 10000),
   );
   assert.equal(outcomes.filter((g) => g.tier >= 3).length, 3000);
   assert.equal(outcomes.filter((g) => g.tier >= 9).length, 300);
   assert.equal(outcomes.filter((g) => g.tier === 10).length, 100);
   assert(postText(outcomes.at(-1)!).includes("5000兆円"));
+});
+
+test("初回の全720通りで各武器を均等に引いてからレア順に並べる", () => {
+  const counts = tools.map(() => 0);
+  for (let i = 0; i < 10; i++)
+    for (let j = 0; j < 9; j++)
+      for (let k = 0; k < 8; k++) {
+        const seq = [(i + 0.5) / 10, (j + 0.5) / 9, (k + 0.5) / 8];
+        const picks = drawWeapons([], () => seq.shift()!);
+        assert.deepEqual(
+          picks.map((w) => rarity[w]),
+          picks.map((w) => rarity[w]).sort(),
+        );
+        for (const w of picks) counts[w]++;
+      }
+  assert.deepEqual(counts, Array(10).fill(216));
+  assert.deepEqual(
+    [1, 2, 3].map((r) => tools[rarity.indexOf(r)][0]),
+    ["マグロ", "除夜の鐘", "聖剣・初日の出"],
+  );
+});
+test("各武器の屋根終了率と雲・宇宙・月・木星・海王星・彼方への到達率", () => {
+  const expected: Record<string, number[]> = {
+    ちくわ: [55, 20, 7, 7, 7, 5, 3],
+    長ねぎ: [0, 86, 18, 16, 6, 0.5, 0.2],
+    ハリセン: [1, 98, 12, 10, 4, 0.5, 0.1],
+    けん玉: [10, 60, 55, 55, 9, 0.5, 0.3],
+    羽子板: [3, 82, 68, 26, 6, 0.5, 0.1],
+    フライパン: [14, 62, 30, 24, 13, 3, 1],
+    ばねパンチ: [12, 55, 46, 45, 43, 1, 0.3],
+    マグロ: [18, 39, 19, 18, 18, 10, 0.6],
+    除夜の鐘: [1, 80, 75, 40, 10, 5, 0.4],
+    "聖剣・初日の出": [0, 100, 100, 80, 40, 6, 4],
+  };
+  for (const [w, [name]] of tools.entries()) {
+    const counts = [0, 2, 3, 4, 6, 9, 10].map(() => 0);
+    for (let i = 0; i < 1000; i++) {
+      const { tier } = lottery(w, null, () => (i + 0.5) / 1000);
+      [0, 2, 3, 4, 6, 9, 10].forEach((target, k) => {
+        if (target === 0 ? tier === 0 : tier >= target) counts[k]++;
+      });
+    }
+    assert.deepEqual(
+      counts.map((v) => v / 10),
+      expected[name],
+      name,
+    );
+  }
 });

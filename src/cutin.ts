@@ -13,6 +13,8 @@ import {
   layer,
   line,
   paint,
+  display,
+  vertical,
   reduce,
   shine,
   star,
@@ -20,12 +22,12 @@ import {
 } from "./paint.ts";
 import { cut, ease } from "./physics.ts";
 import { canvas } from "./dom.ts";
-import { tools } from "./rules.ts";
-import { logoText } from "./poster.ts";
+import { tools, rarity } from "./rules.ts";
+
 // カットインのポリゴンを描画とタッチ領域で共有する。
-interface Panel {
+interface Slot {
   btn: HTMLButtonElement;
-  picture: HTMLCanvasElement;
+
   points: number[];
   left: number;
   top: number;
@@ -35,80 +37,160 @@ interface Panel {
   cy: number;
   size: number;
 }
-let panels: Panel[] = [],
-  banner: HTMLCanvasElement;
-const palettes = [
-  ["#9d083a", "#f71d41", "#ff853b", "#ffedaf"],
-  ["#1a268d", "#0966f8", "#18cfff", "#abfeff"],
-  ["#ca3f08", "#ffa30a", "#ffd713", "#ffffd3"],
-];
-function brush(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-  rot = -0.07,
-) {
-  layer(x, y, 1, rot, () => {
-    c.scale(w / 200, h / 50);
-    line(
-      [
-        -100, -12, -85, -16, -93, -20, -62, -19, -76, -22, 53, -22, 100, -25,
-        84, -20, 102, -19, 92, -11, 97, -9, 92, -4, 100, -2, 89, 2, 95, 7, 85,
-        10, 95, 14, 80, 16, 94, 19, 60, 20, 79, 22, -72, 22, -99, 25, -87, 18,
-        -95, 16, -90, 10, -99, 8, -92, 3, -96, -1, -89, -5,
-      ],
-      color,
-    );
-    line([-91, -22, -57, -25, 16, -24, -39, -23], color);
-    line([96, 21, 41, 23, 8, 25, 85, 24], color);
-  });
+interface Panel extends Slot {
+  picture: HTMLCanvasElement;
+  weapon: number;
 }
+let panels: Panel[] = [],
+  slots: Slot[] = [];
+const palettes: Record<(typeof tools)[number][0], string[]> = {
+  ちくわ: ["#24364c", "#506780", "#8298ab"],
+  長ねぎ: ["#263e28", "#507736", "#90b85b"],
+  ハリセン: ["#262456", "#4350a0", "#7986cc"],
+  けん玉: ["#22146a", "#7334dc", "#cc4af0"],
+  羽子板: ["#04374b", "#008e83", "#2ccf8d"],
+  フライパン: ["#242432", "#4a4859", "#878395"],
+  ばねパンチ: ["#482343", "#894678", "#b976a3"],
+  マグロ: ["#021461", "#005bdf", "#14dbff", "#0035a0"],
+  除夜の鐘: ["#6a160b", "#ea6c09", "#ffcf28", "#b54000", "#5e080d"],
+  "聖剣・初日の出": [
+    "#fa0756",
+    "#ff6920",
+    "#ffea17",
+    "#13eb68",
+    "#00c9ff",
+    "#3439ff",
+    "#ad19ff",
+    "#ff1281",
+  ],
+};
 
-let slots: Panel[] = [];
 function panelImage(
-  i: number,
+  id: number,
   w: number,
   h: number,
   x: number,
   y: number,
   size: number,
 ) {
-  const [a, b, d, e] = palettes[i],
-    unit = Math.min(w, h);
-  const r = Math.hypot(w, h);
-  // 放射状のトーンと漫画の網点
-  box(0, 0, w, h, 0, gradient(0, h, w * 0.75, 0, [a, b, d]));
-  const burst = c.createRadialGradient(x, y, size * 0.05, x, y, unit * 0.85);
-  burst.addColorStop(0, "#fff9d6");
-  burst.addColorStop(0.45, d);
-  burst.addColorStop(1, b + "00");
-  box(0, 0, w, h, 0, burst);
-  layer(x, y, 1, i * 0.241, () => {
-    for (let n = 0; n < 35; n++) {
-      const len = size * (0.21 + (n % 5) * 0.04),
-        dy = r * (0.013 + (0.5 + 0.5 * Math.sin(3.7 * n)) * 0.063);
-      line([len, 0, r, -dy, r, dy * 0.6], n % 3 === 0 ? a + "45" : e + "4a");
-      if (n % 2) line([len * 1.27, 6, r, dy * 0.9, r, dy * 1.1], "#fff8c084");
-      c.rotate(TAU / 35);
+  const name = tools[id][0],
+    r = Math.hypot(w, h);
+  box(0, 0, w, h, 0, gradient(0, 0, w, h * (P ? 0.6 : 1), palettes[name]));
+  layer(x, y, 1, 0, () => {
+    for (let k = 0; k < 47; k++) {
+      const dy = r * (0.008 + (k % 4) * 0.013);
+      line(
+        [size * (0.32 + 0.06 * (k % 6)), 0, r, -dy, r, r * 0.015],
+        k % 2 ? "#ffffff30" : "#ffffff52",
+      );
+      c.rotate(TAU / 47);
     }
   });
-  // 網点の塗りは1枚のパスにまとめる。
-  c.beginPath();
-  const spacing = unit / 39;
-  for (let row = 0; row < h / spacing; row++)
-    for (let col = 0; col < w / spacing; col++) {
-      const tx = (col + (row % 2) / 2) * spacing,
-        ty = row * spacing,
-        v = cut(Math.hypot(tx - x, ty - y) / unit - 0.3);
-      if (v > 0.06) {
-        const r = spacing * 0.4 * v;
-        c.moveTo(tx + r, ty);
-        c.arc(tx, ty, r, 0, TAU);
-      }
+  if (name === "除夜の鐘") {
+    for (let k = 0; k < 5; k++) {
+      c.beginPath();
+      c.arc(x, y, size * (0.54 + k * 0.14), 0, TAU);
+      paint(null, "#fff683aa", size * (k % 2 ? 0.012 : 0.031));
     }
-  paint(a + "68");
+  }
+  if (name === "マグロ") {
+    const step = size * 0.46;
+    for (let k = 0; k < 8; k++) {
+      const base = y + size * (0.21 + 0.066 * k);
+      c.beginPath();
+      c.moveTo(-step, base);
+      for (let j = 0; j < w / step + 1; j++)
+        c.quadraticCurveTo(
+          (j - 0.5) * step,
+          base + (j % 2 ? 1 : -1) * size * 0.24,
+          j * step,
+          base,
+        );
+      paint(null, "#ccffff99", size * 0.022);
+    }
+  }
+  for (let k = 0; k < [4, 14, 14, 31][rarity[id]]; k++) {
+    star(
+      w * ((k * 0.618 + 0.08) % 1),
+      h * ((k * 0.397 + 0.19) % 1),
+      size * (0.025 + 0.01 * (k % 5)),
+      "#fffde0",
+    );
+  }
+}
+
+// 文字ごとの縁と間隔を含めて確保し、末尾の３文字を一緒に着地させる。
+const title = "武器を選べ！";
+function drawHeading(t: number) {
+  const pitch = Math.min(W * (P ? 0.132 : 0.083), H * (P ? 0.077 : 0.15));
+  const cx = W * (P ? 0.45 : 0.5);
+  const y = H * (P ? 0.054 : 0.087);
+  for (const [i, ch] of [...title].entries()) {
+    const dt = t - 0.095 * Math.min(3, i);
+    if (!reduce && dt < 0) continue;
+    const f = reduce ? 1 : cut(dt / 0.24);
+    const offset = 1 - ease(f);
+    const size = pitch * (ch === "を" ? 0.65 : 0.79);
+    const x = cx + (i - 2.5) * pitch;
+    layer(x, y - pitch * 1.8 * offset, 1, -0.025, () => {
+      c.transform(1, 0, -0.08, 1, 0, 0);
+      const glyph = (
+        dy: number,
+        fill: string | CanvasGradient,
+        edge: string | CanvasGradient,
+        width: number,
+      ) =>
+        text(
+          ch,
+          0,
+          size * dy,
+          size,
+          fill,
+          pitch * 0.77,
+          edge,
+          width * size,
+          display,
+        );
+      glyph(0.065, "#320313", "#130e20", 0.21);
+      glyph(
+        0.02,
+        "#692001",
+        vertical(-size / 2, size, "#bc5700", "#fffde2", "#ffc32b"),
+        0.15,
+      );
+      glyph(
+        0,
+        vertical(
+          -size / 2,
+          size,
+          "#ffc338",
+          "#fff6cf",
+          "#fff485",
+          "#ffca3a",
+          "#c55c09",
+          "#ffae14",
+          "#fff296",
+          "#ee9114",
+        ),
+        "#670a10",
+        0.09,
+      );
+      if (!reduce && t > 0.52 && t < 1.15) {
+        const dx = (t - 0.52) * 12 - 1 - i;
+        if (Math.abs(dx) < 1)
+          glyph(
+            0,
+            gradient((dx - 0.38) * pitch, 0, (dx + 0.38) * pitch, 0, [
+              "#fff0",
+              "#fffe",
+              "#fff0",
+            ]),
+            "transparent",
+            0,
+          );
+      }
+    });
+  }
 }
 function makeDecal(img: Picture) {
   const size = Math.max(img.width, img.height),
@@ -140,7 +222,7 @@ function panelFront(
   size: number,
   weaponIndex: number,
 ) {
-  const [a, , d, e] = palettes[i];
+  const a = palettes[tools[weaponIndex][0]][0];
   const scale = canvas.width / W,
     pad = size * 0.055;
   const decal = art.decals[weaponIndex];
@@ -165,40 +247,26 @@ function panelFront(
     star(x + tx * size, y + ty * size, r * size * 1.26, a + "5c");
     star(x + tx * size, y + ty * size, r * size, "#fffef7");
   }
-  const cx = P ? W * 0.735 : x - (i === 2 ? 0 : W * 0.02),
-    cy = P ? y : H * 0.795;
-  const sw = P ? W * 0.49 : W * (i === 0 ? 0.284 : 0.308),
-    sh = Math.min(P ? H * 0.12 : H * 0.172, sw * 0.39);
-  brush(cx + 3, cy + 7, sw, sh, e);
-  brush(cx, cy, sw, sh, "#111829");
-  layer(cx, cy, 1, -0.07, () => {
-    c.transform(1, 0, -0.125, 1, 0, 0);
-    const label = tools[weaponIndex][0];
+  const cx = P ? W * 0.709 : W * [0.16, 0.48, 0.8][i],
+    cy = P ? y + size * 0.04 : H * 0.8;
+  const width = W * (P ? 0.466 : 0.243);
+  const label = tools[weaponIndex][0];
+  const font = Math.min(
+    width / Math.min(label.length, 6),
+    H * (P ? 0.057 : 0.09),
+  );
+  layer(cx, cy, 1, -0.07, () =>
     text(
       label,
-      -sw * 0.024,
-      1,
-      sh * 0.57,
-      "white",
-      sw * 0.754,
-      "#050e25",
-      sh * 0.043,
-    );
-    for (const o of [0, 0.026])
-      line(
-        [
-          sw * (0.375 + o),
-          -sh * 0.119,
-          sw * (0.402 + o),
-          0,
-          sw * (0.375 + o),
-          sh * 0.119,
-        ],
-        null,
-        d,
-        sh * 0.044,
-      );
-  });
+      0,
+      0,
+      font,
+      rarity[weaponIndex] === 3 ? "#fff8ac" : "white",
+      width,
+      "#10142e",
+      font * 0.16,
+    ),
+  );
 }
 function prepareCutins() {
   const btns = document.querySelectorAll<HTMLButtonElement>(".choice");
@@ -208,8 +276,7 @@ function prepareCutins() {
       ? [0, 0.39 * H, 0.695 * H, H][i] +
         (i === 1 || i === 2 ? (front ? sl : -sl) : 0)
       : (i / 3) * W + (i === 1 || i === 2 ? (front ? sl : -sl) : 0);
-  const density = Math.min(canvas.width / W, 1.65);
-  slots = palettes.map((_, i) => {
+  slots = Array.from(btns, (btn, i) => {
     const a = edge(i, true),
       b = edge(i + 1, true),
       d = edge(i, false),
@@ -231,7 +298,7 @@ function prepareCutins() {
       top = P ? d : 0,
       w = P ? W : b - d,
       h = P ? b - d : H;
-    const btn = btns[i];
+
     Object.assign(btn.style, {
       left: (left / W) * 100 + "%",
       top: (top / H) * 100 + "%",
@@ -252,15 +319,8 @@ function prepareCutins() {
     const size = P
       ? Math.min(W * 0.427, H * 0.253)
       : Math.min(W * 0.26, H * 0.468);
-    const picture = buffer(
-      w,
-      h,
-      () => panelImage(i, w, h, cx - left, cy - top, size),
-      density,
-    );
     return {
       btn,
-      picture,
       points: points.flat(),
       left,
       top,
@@ -271,20 +331,6 @@ function prepareCutins() {
       size,
     };
   });
-  banner = buffer(
-    W,
-    H * 0.26,
-    () => {
-      const f = Math.min(W * (P ? 0.076 : 0.07), P ? H * 0.068 : 82),
-        x = W * (P ? 0.441 : 0.5),
-        y = P ? H * 0.061 : H * 0.112;
-      brush(x, y, f * 11.6, f * 1.45, "#15142c", -0.036);
-      logoText("武器を選べぇぇぇぇ！", x, y, f, f * 10.15, "gold", -0.036);
-      for (const side of [-1, 1])
-        star(x + side * f * 5.16, y - side * f * 0.2, f * 0.272, "white");
-    },
-    density,
-  );
 }
 function preparePicker(choices: number[], fire: (w: number) => void) {
   panels = slots.map((p, i) => {
@@ -297,18 +343,12 @@ function preparePicker(choices: number[], fire: (w: number) => void) {
       p.w,
       p.h,
       () => {
-        c.drawImage(
-          p.picture,
-          0,
-          0,
-          p.picture.width / density,
-          p.picture.height / density,
-        );
+        panelImage(id, p.w, p.h, p.cx - p.left, p.cy - p.top, p.size);
         panelFront(i, p.cx - p.left, p.cy - p.top, p.size, id);
       },
       density,
     );
-    return { ...p, picture };
+    return { ...p, picture, weapon: id };
   });
 }
 function drawCutIn(t: number, sel = -1) {
@@ -329,11 +369,29 @@ function drawCutIn(t: number, sel = -1) {
       c.save();
       line(p.points, "#fff");
       c.clip();
-      const punch = focus && !hit && !reduce ? 0.038 : 0;
+      const punch = focus && !hit && !reduce ? 0.018 : 0;
       c.translate(p.cx, p.cy);
       c.scale(1 + punch, 1 + punch);
       c.translate(-p.cx, -p.cy);
       c.drawImage(p.picture, p.left, p.top, p.w, p.h);
+      if (!reduce && rarity[p.weapon] === 3) {
+        const pos = ((t % 3) - 2) * 1.6;
+        if (pos > -0.4 && pos < 1.3) {
+          const x = p.left + p.w * pos;
+          box(
+            p.left,
+            p.top,
+            p.w,
+            p.h,
+            0,
+            gradient(x, p.top, x + p.w * 0.24, p.top + p.h * 0.08, [
+              "#fff0",
+              "#ffffff80",
+              "#fff0",
+            ]),
+          );
+        }
+      }
       if (!reduce) {
         const rx = p.cx + p.size * 0.235,
           ry = p.cy - p.size * 0.264;
@@ -347,12 +405,14 @@ function drawCutIn(t: number, sel = -1) {
       line(
         pts,
         null,
-        focus ? "#ffec50" : "#fff8d4",
-        focus ? (P ? 6 : 10) : P ? 2 : 4,
+        focus
+          ? "#ffec50"
+          : ["#fff8d4", "#a8fbff", "#ffe05c", "#ffc32b"][rarity[p.weapon]],
+        focus || rarity[p.weapon] === 3 ? (P ? 6 : 10) : P ? 2 : 4,
       );
     });
   }
-  if (!hit) c.drawImage(banner, 0, 0, W, H * 0.26);
+  if (!hit) drawHeading(t);
   if (hit) fade(cut((t - 0.095) / 0.165), () => box(0, 0, W, H, 0, "#fff8ce"));
 }
 
