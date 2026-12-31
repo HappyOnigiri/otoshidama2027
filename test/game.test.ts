@@ -11,6 +11,8 @@ import {
   metreBeats,
   demos,
   wallBeats,
+  roofStart,
+  roofTime,
   fallDuration,
   cloudTime,
   blazeTime,
@@ -82,6 +84,17 @@ test("武器と配当、経過時間ごとの距離", () => {
     }
   }
 });
+test("最初の4枚の時刻を保ち、約1.5倍速で4枚、高速で8枚を破ってから屋根を抜ける", () => {
+  assert.deepEqual(wallBeats.slice(0, 4), [0.8, 1.47, 1.8, 2.012]);
+  assert.equal(wallBeats.length, 16);
+  for (let i = 4; i < wallBeats.length; i++) {
+    const gap = wallBeats[i] - wallBeats[i - 1];
+    assert(Math.abs(gap - (i < 8 ? 0.14 : 0.075)) < 1e-9);
+  }
+  assert(Math.abs(roofStart - wallBeats[15] - 0.075) < 1e-9);
+  assert(roofStart < roofTime);
+  assert(roofTime < lottery(0, 0).stop);
+});
 test("貫通ごとの加速・落下時の固定カメラ", () => {
   // どの到達点でも溜めの途中に背景が逆走せず、突き抜けた直後に追従遅れが生じる。
   for (const tier of demos.values()) {
@@ -122,11 +135,6 @@ test("貫通ごとの加速・落下時の固定カメラ", () => {
       assert(path >= previous);
       previous = path;
     }
-  }
-  for (let i = 2; i < wallBeats.length; i++) {
-    assert(
-      wallBeats[i] - wallBeats[i - 1] < wallBeats[i - 1] - wallBeats[i - 2],
-    );
   }
   // 雲を抜けてから、炎がしっかり見えて、宇宙に出るまでは6秒強。
   assert(orbitTime - cloudTime >= 6 && orbitTime - cloudTime < 6.5);

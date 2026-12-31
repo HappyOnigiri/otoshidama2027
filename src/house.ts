@@ -15,7 +15,13 @@ import {
   reduce,
   vertical,
 } from "./paint.ts";
-import { type Flight, hitTime, roofTime, wallBeats } from "./rules.ts";
+import {
+  type Flight,
+  hitTime,
+  roofStart,
+  roofTime,
+  wallBeats,
+} from "./rules.ts";
 import { type Motion, cut, ease } from "./physics.ts";
 import { backdrop, mel } from "./assets.ts";
 import { boom, cover, debris, rip } from "./scenes.ts";
@@ -147,7 +153,7 @@ function opening(g: Flight, t: number, m: Motion) {
     const i = wallBeats.findLastIndex((at) => t >= at);
     const dt = i < 0 ? 0 : t - wallBeats[i];
     const interval =
-      i < 0 ? 0.15 : (wallBeats[i + 1] ?? roofTime - 0.024) - wallBeats[i];
+      i < 0 ? 0.15 : (wallBeats[i + 1] ?? roofStart) - wallBeats[i];
     const p = cut(dt / interval),
       rapid = i >= 2;
     const impact = reduce ? 0 : Math.sin(dt * 91) * (1 - ease(dt / 0.175));
@@ -195,7 +201,7 @@ function opening(g: Flight, t: number, m: Motion) {
         g.spin *
         (1.9 * ease((t - 0.8) / 0.68) +
           1.37 * ease((t - 1.47) / 0.35) +
-          TAU * cut((t - 1.8) / 0.72));
+          TAU * 2 * cut((t - wallBeats[2]) / (roofStart - wallBeats[2])));
       rushMel(
         cx + (reduce ? 0 : Math.sin(t * 15) * h * 0.08 + m.side * W * 0.039),
         cy - H * 0.139 * m.lift,

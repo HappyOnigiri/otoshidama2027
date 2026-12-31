@@ -120,7 +120,6 @@ function postText(g: Flight) {
 }
 const beat = 60 / 181;
 const hitTime = 0.58,
-  roofTime = 2.54,
   cloudTime = 8.11,
   planeTime = 9.25,
   frostTime = 9.87,
@@ -129,29 +128,19 @@ const hitTime = 0.58,
   heatTime = 37 * beat,
   blazeTime = 39.5 * beat,
   orbitTime = 43 * beat;
-const metreBeats = [
-  0.8,
-  1.47,
-  2.06,
-  roofTime,
-  2.91,
-  3.18,
-  3.41,
-  3.59,
-  3.74,
-  3.88,
-];
+const metreBeats = [0.8, 1.47, 2.06, 2.54, 2.91, 3.18, 3.41, 3.59, 3.74, 3.88];
 // 連続破壊からは壁のテンポと金額の刻みを切り離す。
-const wallBeats = [
-  metreBeats[0],
-  metreBeats[1],
-  1.8,
-  2.012,
-  2.166,
-  2.28,
-  2.37,
-  2.445,
-];
+const wallBeats = [metreBeats[0], metreBeats[1], 1.8, 2.012];
+// 4枚目までの間隔を保ち、直前の約1.5倍速で4枚、従来の最高速で8枚。
+for (const [count, gap] of [
+  [4, 0.14],
+  [8, 0.075],
+]) {
+  const start = last(wallBeats)!;
+  for (let i = 1; i <= count; i++) wallBeats.push(start + i * gap);
+}
+const roofStart = last(wallBeats)! + 0.075,
+  roofTime = roofStart + 0.1;
 const fallDuration = 0.88,
   emptyBeat = 0.17;
 // 8.5拍、7.5拍、6.5拍、6拍、5.5拍、5拍。海王星の時刻は維持する。
@@ -322,6 +311,7 @@ export {
   planetBeats,
   postText,
   prize,
+  roofStart,
   roofTime,
   spaceIndex,
   thawTime,

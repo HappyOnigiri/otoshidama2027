@@ -42,6 +42,8 @@ import {
   levels,
   moonIndex,
   orbitTime,
+  roofStart,
+  roofTime,
   spaceIndex,
   thawTime,
 } from "./rules.ts";
@@ -57,8 +59,10 @@ import {
 } from "./stratosphere.ts";
 import { opening, roofBurst } from "./house.ts";
 import { countHUD } from "./prize.ts";
+const townStart = roofTime + 0.59;
 function townscape(t: number) {
-  const q = cut((t - 3.06) / 4.6),
+  const start = townStart - 0.07,
+    q = cut((t - start) / (7.66 - start)),
     cx = W / 2,
     cy = H / 2;
   // 視点はめるちゃもと一緒に上昇。眼下の家が急速に遠ざかる。
@@ -377,7 +381,7 @@ function fly(g: Flight, t: number, m: Motion) {
   const past = struck < 0 ? 12 : t - g.hits[struck];
   const turn = reduce ? 0 : g.spin;
   const running = 1 - settle;
-  const air = cut((t - 3.16) * 1.4);
+  const air = cut((t - townStart - 0.03) * 1.4);
   const boost = orbit && t >= orbitTime;
   const pulse = 1 - cut(Math.abs(nearest) / 0.69);
   const accel = running * (1 - 0.59 * chill) * (1 - m.brake * 0.86);
@@ -527,7 +531,7 @@ function fly(g: Flight, t: number, m: Motion) {
       burstLabel(art.bursts.orbit, t - orbitTime);
     } else if (cloud && t >= cloudTime && t < orbitTime) {
       highSkyCaption(t);
-    } else if (t > 3.31 && t < 4.45) {
+    } else if (t > townStart + 0.18 && t < townStart + 1.32) {
       text(
         "家がちっちゃいのだ！",
         cx,
@@ -554,9 +558,10 @@ function fly(g: Flight, t: number, m: Motion) {
 }
 function flight(g: Flight, t: number) {
   const m = motion(g, t, reduce);
-  if (t < 2.519) opening(g, t, m);
-  if (t >= 2.44 && t < 3.38) fade((t - 2.44) / 0.078, () => roofBurst(g, t, m));
-  if (t >= 3.13) fade((t - 3.13) / 0.25, () => fly(g, t, m));
+  if (t < roofStart + 0.078) opening(g, t, m);
+  if (t >= roofStart && t < townStart + 0.25)
+    fade((t - roofStart) / 0.078, () => roofBurst(g, t, m));
+  if (t >= townStart) fade((t - townStart) / 0.25, () => fly(g, t, m));
   countHUD(g, t);
 }
 
