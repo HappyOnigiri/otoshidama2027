@@ -7,8 +7,7 @@
 Node.js 24 と npm を使います。画像、音源、書体は同梱しています。
 
 ```sh
-npm ci
-npm run dev
+make run
 ```
 
 ターミナルに表示された URL を開きます。開発時は D キーか /debug.html から武器と到達点を指定できます。

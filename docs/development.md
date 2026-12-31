@@ -2,8 +2,11 @@
 
 ## 開発環境
 
-Node.js 24 と npm を使う。依存は npm ci で導入し、npm run dev が出力した URL を開く。
-ゲームに必要な素材はリポジトリに含まれている。開発サーバーは使用中のポートを避ける。
+Node.js 24 と npm を使う。リポジトリのルートで `make run` を実行し、表示された URL を開く。
+初回と package-lock.json の更新後は、起動前に npm ci が走る。ゲームに必要な素材はリポジトリに含まれている。
+
+Vite は起動した作業ツリーの変更を監視し、ブラウザに自動反映する。別の worktree での変更は、
+起動元に取り込むと反映される。既定のポートは 5277 で、使用中なら `make run PORT=5278` のように指定する。
 
 ## 並行作業
 
@@ -14,8 +17,7 @@ wx codex または wx claude でセッションを分けられる。手動で準
 git fetch origin
 git worktree add --detach ../otoshidama2027-session-a origin/main
 cd ../otoshidama2027-session-a
-npm ci
-npm run dev
+make run PORT=5278
 ```
 
 ## push と同期
