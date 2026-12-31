@@ -72,23 +72,21 @@ function drawWeapons(previous: number[] = [], rnd = Math.random) {
   return pool.slice(0, 3);
 }
 const money = (n: number) => int(n * 100) + "円";
-function prize(n: number) {
+function prize(n: number, mode: "compact" | "counting" = "compact") {
   const num = n * 100;
-  return (
-    (
-      [
-        [1e12, "兆"],
-        [1e8, "億"],
-        [1e4, "万"],
-        [1, ""],
-      ] as const
-    )
-      .map(([u, s]) => {
-        const v = Math.floor(num / u) % 10000;
-        return v ? v + s : "";
-      })
-      .join("") + "円"
-  );
+  let result = "";
+  for (const [u, suffix] of [
+    [1e12, "兆"],
+    [1e8, "億"],
+    [1e4, "万"],
+    [1, ""],
+  ] as const) {
+    const value = Math.floor(num / u) % 10000;
+    if (mode === "counting" && result)
+      result += String(value).padStart(4, "0") + suffix;
+    else if (value) result += value + suffix;
+  }
+  return (result || "0") + "円";
 }
 const lengthText = (n: number) =>
   n >= 100000 && n % 1000 === 0 ? int(n / 1000) + " km" : int(n) + " m";

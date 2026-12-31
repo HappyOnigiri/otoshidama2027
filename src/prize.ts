@@ -133,8 +133,7 @@ function countHUD(g: Flight, t: number) {
   const m = distance(g, t),
     stopped = t >= g.stop;
   const { w, h, y, plate } = art.hud;
-  const amount = m === 0 ? "0円" : prize(m);
-  const range = m >= 100000 ? int(Math.floor(m / 1000)) + " km" : int(m) + " m";
+  const amount = prize(m, stopped ? "compact" : "counting");
   const digits = stopped ? art.numerals.gold : art.numerals.white;
   const at = g.anchors.findLast(([when]) => when <= t)?.[0] ?? -1;
   const bump = reduce ? 0 : Math.max(0, 1 - (t - at) / (stopped ? 0.32 : 0.2));
@@ -156,28 +155,37 @@ function countHUD(g: Flight, t: number) {
   let len = 0;
   for (const ch of amount) len += digits[ch].advance;
   const sy = Math.min(h / 172, w / 480);
-  const sx = Math.min(sy * (1 + 0.08 * bump), (w * 0.83) / len);
-  const height = Math.min(sy, Math.max(h / 320, sx * 1.58)) * (1 + 0.08 * bump);
+  const sx = Math.min(sy, (w * 0.83) / len);
+  const height = Math.min(sy, Math.max(h / 320, sx * 1.58));
   layer(cx, y + h * 0.465, 1, -Math.atan((0.145 * h) / w), () => {
     c.scale(sx, height);
     let left = -len * 0.5;
     for (const ch of amount) {
       const { glyph, advance } = digits[ch];
-      c.drawImage(glyph, left + advance / 2 - 60, -68, 120, 136);
+      // 数字だけを中心から弾ませ、単位の位置と大きさは変えない。
+      const pulse = ch >= "0" && ch <= "9" ? 1 + 0.08 * bump : 1;
+      c.drawImage(
+        glyph,
+        left + advance / 2 - 60,
+        -68 * pulse,
+        120,
+        136 * pulse,
+      );
       left += advance;
     }
   });
-  text(
-    range,
-    cx + w * 0.1,
-    y + h * 0.89,
-    Math.min(h * 0.145, w * 0.044),
-    "#fff9e7",
-    w * 0.4,
-    null,
-    0,
-    heavy,
-  );
+  const km = m >= 100000;
+  const range = int(km ? Math.floor(m / 1000) : m);
+  const size = Math.min(h * 0.145, w * 0.044);
+  const baseline = y + h * 0.89;
+  c.save();
+  c.font = "400 " + size + "px " + heavy;
+  c.textBaseline = "middle";
+  c.textAlign = "right";
+  c.fillStyle = "#fff9e7";
+  c.fillText(range, cx + w * 0.22, baseline, w * 0.31);
+  c.fillText(km ? "km" : "m", cx + w * 0.3, baseline, w * 0.07);
+  c.restore();
   if (stopped && bump > 0)
     fade(bump, () => {
       for (const side of [-1, 1]) {

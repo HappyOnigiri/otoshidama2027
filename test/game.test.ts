@@ -8,6 +8,7 @@ import {
   distance,
   level,
   postText,
+  prize,
   metreBeats,
   demos,
   wallBeats,
@@ -21,6 +22,18 @@ import {
   maxDuration,
 } from "../src/rules.ts";
 import { motion } from "../src/physics.ts";
+test("カウント中は下位の4桁がゼロでも単位の位置を保つ", () => {
+  assert.equal(prize(0, "counting"), "0円");
+  assert.equal(prize(100, "counting"), "1万0000円");
+  assert.equal(prize(1_000_001, "counting"), "1億0000万0100円");
+  for (const m of [10_000_000_000, 10_000_000_101, 19_999_999_999]) {
+    assert.equal(
+      prize(m, "counting").replace(/\d/g, "#"),
+      "#兆####億####万####円",
+    );
+  }
+  assert.equal(prize(10_000_000_000), "1兆円");
+});
 test("すべての到達点で最短・最長の演出が30秒以内に終わる", () => {
   let low = 0;
   for (const [tier, [, , weight]] of levels.entries()) {
