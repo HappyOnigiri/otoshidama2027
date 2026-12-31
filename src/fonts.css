@@ -1,0 +1,19 @@
+/* fonts.py で生成。書体に付属の OFL.txt、NotoSansJP-OFL.txt、NotoSerifJP-OFL.txt を参照。 */
+@font-face {
+  font-family: OttobiDela;
+  font-weight: 400;
+  font-display: block;
+  src: url(./media/fonts/DelaGothicOne.woff2) format("woff2");
+}
+@font-face {
+  font-family: OttobiSans;
+  font-weight: 100 900;
+  font-display: block;
+  src: url(./media/fonts/NotoSansJP.woff2) format("woff2");
+}
+@font-face {
+  font-family: OttobiSerif;
+  font-weight: 200 900;
+  font-display: block;
+  src: url(./media/fonts/NotoSerifJP.woff2) format("woff2");
+}

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#17294a" />
+    <title>めるちゃものぶっ飛びお年玉！</title>
+    <link rel="stylesheet" href="/src/fonts.css" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/debug.css" />
+  </head>
+  <body>
+    <main id="screen" data-mode="load">
+      <h1 class="sr">めるちゃものぶっ飛びお年玉！</h1>
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div id="loading">お年玉の準備中…</div>
+      <header>
+        <div id="best" hidden>
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 5H1q0 8 7 8m12-8h3q0 8-7 8M12 16v4M7 22h10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            />
+            <path d="M5 2h14v5q0 9-7 10Q5 16 5 7Z" fill="currentColor" /></svg
+          ><span></span>
+        </div>
+        <div class="actions">
+          <button
+            class="circle"
+            id="sound"
+            aria-label="音を消す"
+            aria-pressed="true"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            >
+              <path
+                d="M2 9v6h4l6 5V4L6 9Z"
+                fill="currentColor"
+                stroke-linejoin="round"
+              />
+              <path class="on" d="M16 8q4 4 0 8M19 5q6 7 0 14" />
+              <path class="off" d="M16 9l6 6m0-6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section id="title">
+        <span class="sr"
+          >飛ばした距離に応じてお年玉をゲット！？
+          ボクの厄をふっ飛ばしてほしいのだ！</span
+        ><button id="start">
+          スタート<svg viewBox="0 0 20 20" fill="currentColor">
+            <path d="M5 2 17 10 5 18Z" />
+          </svg>
+        </button>
+        <p id="notice">音が出ます。大音量でお楽しみください</p>
+      </section>
+      <section id="picker" aria-label="武器を1つ選んで飛ばす">
+        <span class="sr">武器を選べぇぇぇぇ！</span>
+        <button type="button" class="choice"></button
+        ><button type="button" class="choice"></button
+        ><button type="button" class="choice"></button>
+      </section>
+      <div id="end">
+        <button id="again">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 11a9 9 0 1 1 3 8M3 4v7h7" /></svg
+          >もう一回！
+        </button>
+        <a id="post" target="_blank" rel="noopener noreferrer"
+          ><svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M2 2h6.3L14 9.4 20.3 2h2L15 10.7 23 22h-6.4l-6.1-8L3.6 22h-2L9.5 12.6Zm3 1.6 12.5 16.8h2.4L7.5 3.6Z"
+            /></svg
+          >にポスト</a
+        >
+        <button id="save">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6" /></svg
+          >画像を保存
+        </button>
+      </div>
+
+      <!-- debug-start -->
+      <button id="debug-open" hidden aria-haspopup="dialog">
+        デバッグ設定
+      </button>
+      <dialog id="debug-dialog" aria-labelledby="debug-heading">
+        <form id="debug-form">
+          <div class="debug-head">
+            <h2 id="debug-heading">デバッグ設定</h2>
+            <button type="button" id="debug-close" aria-label="閉じる">
+              ×
+            </button>
+          </div>
+          <fieldset>
+            <legend>武器を並べる</legend>
+            <div id="debug-tools"></div>
+          </fieldset>
+          <fieldset>
+            <legend>どこまで飛ばす？</legend>
+            <div id="debug-sites"></div>
+          </fieldset>
+          <p>
+            <span>「もう一回」でも設定を維持します。</span
+            ><span>最高記録は更新しません。</span>
+          </p>
+          <button id="debug-play" type="submit">この設定で遊ぶ</button>
+          <div class="debug-foot">
+            <button type="button" id="debug-reset">すべてランダム</button>
+            <button type="button" id="debug-exit">通常プレイに戻る</button>
+          </div>
+        </form>
+      </dialog>
+      <!-- debug-end -->
+      <output id="status" class="sr" aria-live="polite"></output>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

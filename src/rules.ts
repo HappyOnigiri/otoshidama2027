@@ -1,0 +1,330 @@
+import type { sounds } from "./media.ts";
+
+// くじは武器を決めた瞬間に一度だけ。打音・掛け声・回転は武器別、抽選は共通。
+const tools: [
+  name: string,
+  soundText: string,
+  effect: keyof typeof sounds,
+  speed: number,
+  spin: number,
+][] = [
+  ["ハンマー", "ドゴォン！", "skyBoom", 0.87, 1],
+  ["バット", "カキーン！", "skyChime", 1.45, -1],
+  ["ハリセン", "スパァン！", "skyClap", 1.12, 1],
+  ["杵", "ドスン！", "skyKick", 0.78, -1],
+  ["しゃもじ", "ペチン！", "stampCard", 1.32, 1],
+  ["フライパン", "ゴイーン！", "skyCrash", 1.25, -1],
+  ["長ねぎ", "ペシッ！", "skyClap", 1.64, -1],
+  ["マグロ", "ビターン！", "skyBurst", 0.82, 1],
+  ["羽子板", "パコーン！", "skyTomMid", 1.45, -1],
+  ["ばねパンチ", "ボヨーン！", "driveIgnite", 1.26, 1],
+];
+// 飛距離はゲーム上のコース。単位は m。行は、到達先・区間の下限・当選率・上限・丸め幅。
+// いずれも「その地点で終わる」率。上の区間を引いたら途中の地点をすべて通る。
+const levels: [
+  name: string,
+  min: number,
+  weight: number,
+  max: number,
+  step: number,
+][] = [
+  ["屋根", 12, 14, 49, 1],
+  ["町の上空", 50, 24, 3775, 1],
+  ["雲の上", 3776, 32, 99999, 1],
+  ["宇宙", 100000, 6, 384399000, 1000],
+  ["月", 384400000, 6, 564400000, 100000],
+  ["火星", 78000000000, 5, 99000000000, 100000],
+  ["木星", 620000000000, 4, 680000000000, 100000],
+  ["土星", 1280000000000, 3, 1590000000000, 100000],
+  ["天王星", 2720000000000, 3, 3065000000000, 100000],
+  ["海王星", 4350000000000, 2, 4850000000000, 100000],
+  ["宇宙の彼方", 50000000000000, 1, 50000000000000, 100000],
+];
+const spaceIndex = 3,
+  moonIndex = 4,
+  beyondIndex = 10;
+const beyond = (g: Flight): g is Vanished => g.tier === beyondIndex;
+
+const demos = new Map([
+  ["short", 0],
+  ["town", 1],
+  ["cloud", 2],
+  ["space", 3],
+  ["moon", 4],
+  ["mars", 5],
+  ["jupiter", 6],
+  ["saturn", 7],
+  ["uranus", 8],
+  ["neptune", 9],
+  ["beyond", 10],
+]);
+const last = <T>(ls: T[]) => ls.at(-1),
+  between = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const int = new Intl.NumberFormat("ja-JP").format;
+function drawWeapons(previous: number[] = [], rnd = Math.random) {
+  const pool = tools.map((_, i) => i);
+  for (let j = 0; j < 3; j++) {
+    const k = j + Math.floor(rnd() * (pool.length - j));
+    [pool[j], pool[k]] = [pool[k], pool[j]];
+  }
+  if (pool.slice(0, 3).every((k) => previous.includes(k)))
+    pool[Math.floor(rnd() * 3)] = pool[3];
+  return pool.slice(0, 3);
+}
+const money = (n: number) => int(n * 100) + "円";
+function prize(n: number) {
+  const num = n * 100;
+  return (
+    (
+      [
+        [1e12, "兆"],
+        [1e8, "億"],
+        [1e4, "万"],
+        [1, ""],
+      ] as const
+    )
+      .map(([u, s]) => {
+        const v = Math.floor(num / u) % 10000;
+        return v ? v + s : "";
+      })
+      .join("") + "円"
+  );
+}
+const lengthText = (n: number) =>
+  n >= 100000 && n % 1000 === 0 ? int(n / 1000) + " km" : int(n) + " m";
+
+function arrival(g: Flight) {
+  const site = levels[g.tier][0];
+  if (beyond(g)) return "宇宙の彼方へ！";
+  return g.tier >= moonIndex || !g.tier ? site + "を貫通！" : site + "に到達！";
+}
+function postText(g: Flight) {
+  const description = beyond(g)
+    ? "宇宙の彼方に消えていった…！"
+    : g.tier === 0
+      ? "屋根を突き破った！"
+      : levels[g.tier][0] +
+        (g.tier >= moonIndex ? "まで突き破った！" : "まで飛んでいった！");
+  return (
+    (g.demo ? "【お試し】" : "") +
+    tools[g.w][0] +
+    "でめるちゃもの厄をふっ飛ばしたら、本人が" +
+    description +
+    (beyond(g) ? "\nいいやつだった・・・" : "") +
+    "\n\n飛距離 " +
+    lengthText(g.m) +
+    "\nお年玉 " +
+    prize(g.m) +
+    " ゲット！\n#めるちゃもお年玉"
+  );
+}
+const beat = 60 / 181;
+const hitTime = 0.58,
+  roofTime = 2.54,
+  cloudTime = 8.11,
+  planeTime = 9.25,
+  frostTime = 9.87,
+  freezeTime = 10.8,
+  thawTime = 35 * beat,
+  heatTime = 37 * beat,
+  blazeTime = 39.5 * beat,
+  orbitTime = 43 * beat;
+const metreBeats = [
+  0.8,
+  1.47,
+  2.06,
+  roofTime,
+  2.91,
+  3.18,
+  3.41,
+  3.59,
+  3.74,
+  3.88,
+];
+// 連続破壊からは壁のテンポと金額の刻みを切り離す。
+const wallBeats = [
+  metreBeats[0],
+  metreBeats[1],
+  1.8,
+  2.012,
+  2.166,
+  2.28,
+  2.37,
+  2.445,
+];
+const fallDuration = 0.88,
+  emptyBeat = 0.17;
+// 8.5拍、7.5拍、6.5拍、6拍、5.5拍、5拍。海王星の時刻は維持する。
+const planetBeats = [51.5, 59, 65.5, 71.5, 77, 82].map((b) => b * beat);
+const milestones: [number, number][] = [
+  [hitTime, 0],
+  ...metreBeats.map<[number, number]>((t, i) => [t, i + 1]),
+  [4.46, 20],
+  [5.23, 50],
+  [5.79, 100],
+  [6.83, 500],
+  [7.28, 1000],
+  [cloudTime, 3776],
+  [orbitTime, 100000],
+  [45 * beat, 1000000],
+  [48 * beat, 10000000],
+  [50 * beat, 100000000],
+  ...planetBeats.map<[number, number]>((t, i) => [t, levels[moonIndex + i][1]]),
+  [29.24, levels[beyondIndex][1]],
+];
+interface Trip {
+  w: number;
+  tier: number;
+  m: number;
+  demo: boolean;
+  hits: number[];
+  anchors: [number, number][];
+  finish: number;
+  stop: number;
+  spin: number;
+  impacts: Impact[];
+  record?: boolean;
+}
+type Vanished = Trip & { hang: null; drop: null };
+type Falling = Trip & { hang: number; drop: number };
+type Flight = Falling | Vanished;
+const maxDuration = 30;
+
+function lottery(
+  w: number,
+  preview: number | null = null,
+  rnd = Math.random,
+): Flight {
+  const demo = preview != null;
+  let p = rnd() * 100;
+  const tier = demo ? preview : levels.findIndex((l) => (p -= l[2]) < 0);
+  const [, base, , limit, step] = levels[tier];
+  const m = demo
+    ? tier === 2
+      ? limit
+      : base
+    : base + Math.floor(rnd() * (Math.floor((limit - base) / step) + 1)) * step;
+  const hits = planetBeats.slice(0, Math.max(0, tier - moonIndex + 1));
+  const anchors = milestones.filter(([, v]) => v <= m);
+  const nextMilestone = milestones[anchors.length];
+  if (tier === 2) {
+    // 雲の上で止まる回も、氷が砕けてから摩擦熱でひと燃えする。
+    const progress = Math.log(m / base) / Math.log(limit / base);
+    anchors.push([blazeTime + 0.78 * progress, m]);
+  }
+  const [t, a] = last(anchors)!;
+  if (a < m) {
+    const [next, b] = nextMilestone || [29.3, 4850000000000];
+    const dt =
+      tier >= moonIndex
+        ? (0.68 * Math.log(m / a)) / Math.log(limit / base)
+        : ((next - t) * Math.log(m / a)) / Math.log(b / a);
+    anchors.push([t + dt, m]);
+  }
+  const stop = last(anchors)![0];
+  // 突破の瞬間に抽選が止まるときも、最後の貫通が見えてから落ちる。
+  const lastBreak = last(hits) ?? (tier >= spaceIndex ? orbitTime : roofTime);
+  const trip = {
+    w,
+    tier,
+    m,
+    demo,
+    hits,
+    anchors,
+    stop,
+    spin: tools[w][4],
+    impacts: impacts(hits, stop),
+  };
+  if (tier === beyondIndex)
+    return { ...trip, drop: null, hang: null, finish: maxDuration };
+  const hang = Math.max(stop + 0.33, lastBreak + 0.83);
+  const drop = hang + 0.61;
+  return { ...trip, hang, drop, finish: drop + fallDuration + emptyBeat };
+}
+function distance(g: Flight, t: number) {
+  if (t < hitTime) return 0;
+  if (t >= g.stop) return g.m;
+  for (let i = 1; i < g.anchors.length; i++) {
+    const [s, m] = g.anchors[i - 1],
+      [u, n] = g.anchors[i];
+    if (t >= u) continue;
+    // 前半は1mごとに音と数字を止める。以降は桁を加速させ、最後だけ減速する。
+    if (m < 10 || m === n) return m;
+    const p = between((t - s) / (u - s));
+    const k =
+      i === g.anchors.length - 1 && u !== orbitTime ? 1 - (1 - p) ** 2 : p;
+    return Math.min(n - 1, Math.floor(m * (n / m) ** k));
+  }
+  return g.m;
+}
+function level(m: number) {
+  return levels.findLastIndex((l) => l[1] <= m);
+}
+// ケースごとの終点を変えず、絵の進行と風を同じ時刻に合わせる。
+type Impact = { at: number; hold: number; force: number; span: number };
+function impacts(hits: number[], stop: number): Impact[] {
+  return [
+    ...wallBeats.slice(0, 3).map((at, i) => ({
+      at,
+      hold: 0.085,
+      force: 0.51 + i * 0.105,
+      span: i === 2 ? 0.51 : 0.58 - i * 0.31,
+    })),
+    { at: roofTime, hold: 0.115, force: 1, span: 0.7 },
+    ...[4.46, 5.79, 6.86].map((at) => ({
+      at,
+      hold: 0,
+      force: 0.46,
+      span: 0.55,
+    })),
+    { at: cloudTime, hold: 0.12, force: 1, span: 0.76 },
+    { at: planeTime, hold: 0, force: 0.71, span: 0.55 },
+    { at: thawTime, hold: 0.107, force: 0.96, span: 0.76 },
+    { at: orbitTime, hold: 0.15, force: 1.13, span: 0.92 },
+    ...hits.map((at, i) => ({
+      at,
+      hold: 0.135,
+      force: 0.97 + i * 0.032,
+      span: 0.83,
+    })),
+    { at: 28.26, hold: 0.11, force: 0.87, span: 0.77 },
+  ].filter((e) => e.at <= stop);
+}
+
+export {
+  type Falling,
+  type Flight,
+  arrival,
+  between,
+  beyond,
+  beyondIndex,
+  blazeTime,
+  cloudTime,
+  demos,
+  distance,
+  drawWeapons,
+  fallDuration,
+  freezeTime,
+  frostTime,
+  heatTime,
+  hitTime,
+  int,
+  lengthText,
+  level,
+  levels,
+  lottery,
+  maxDuration,
+  metreBeats,
+  money,
+  moonIndex,
+  orbitTime,
+  planeTime,
+  planetBeats,
+  postText,
+  prize,
+  roofTime,
+  spaceIndex,
+  thawTime,
+  tools,
+  wallBeats,
+};

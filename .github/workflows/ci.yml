@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Every pushed commit gets its own run, even when other sessions push concurrently.
+jobs:
+  checks:
+    name: ${{ matrix.task }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [sources, logic, production, debug]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: matrix.task != 'logic'
+        run: npm ci --no-audit --no-fund
+      - if: matrix.task == 'sources'
+        run: |
+          npm run check:lines
+          npm run typecheck
+          npm run fmt:check
+      - if: matrix.task == 'logic'
+        run: npm test
+      - if: matrix.task == 'production' || matrix.task == 'debug'
+        name: Build and test with preinstalled Chrome
+        run: npm run e2e -- --project=${{ matrix.task }}

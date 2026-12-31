@@ -1,0 +1,28 @@
+{
+  "name": "otoshidama2027",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "build:debug": "vite build --mode debug --outDir dist-debug",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "fmt": "prettier --write .",
+    "fmt:check": "prettier --check .",
+    "e2e": "playwright test",
+    "check:lines": "node tools/check-lines.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.2",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}
