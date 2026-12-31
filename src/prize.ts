@@ -18,13 +18,14 @@ import {
   vertical,
 } from "./paint.ts";
 import { canvas, game } from "./dom.ts";
-import { type Flight, beyond, distance, int } from "./rules.ts";
+import { type Flight, distance, int, prize } from "./rules.ts";
 
 // 数字は白と金の2組を起動時に用意し、金額が止まった瞬間に切り替える。
 function makeNumerals(gold: boolean) {
   const glyphs: Numerals = {};
-  for (const ch of "0123456789,兆円") {
-    const yen = ch === "円";
+  for (const ch of "0123456789万億兆円") {
+    const yen = ch === "円",
+      unit = "万億兆".includes(ch);
     const glyph = buffer(
       120,
       136,
@@ -34,7 +35,7 @@ function makeNumerals(gold: boolean) {
           : "#fff9e7";
         const size = yen ? 54 : 90,
           y = yen ? 80 : 62,
-          font = yen || ch === "兆" ? jp : heavy;
+          font = yen || unit ? jp : heavy;
         text(ch, 60, y + 4, size, "#90132a", 110, "#90132a", 7, font);
         text(ch, 60, y, size, fill, 110, "#ae1126", 4, font);
       },
@@ -42,7 +43,7 @@ function makeNumerals(gold: boolean) {
     );
     glyphs[ch] = {
       glyph,
-      advance: ch === "," ? 32 : ch === "兆" ? 98 : yen ? 62 : 84,
+      advance: unit ? 98 : yen ? 62 : 84,
     };
   }
   return glyphs;
@@ -91,6 +92,17 @@ function moneyPanel(w: number, h: number, density: number) {
         heavy,
       );
       box(w * 0.16, h * 0.79, w * 0.68, h * 0.21, h * 0.105, navy);
+      text(
+        "飛距離",
+        w * 0.3,
+        h * 0.89,
+        Math.min(h * 0.145, w * 0.044),
+        "#fff9e7",
+        w * 0.2,
+        null,
+        0,
+        heavy,
+      );
     },
     density,
   );
@@ -121,7 +133,7 @@ function countHUD(g: Flight, t: number) {
   const m = distance(g, t),
     stopped = t >= g.stop;
   const { w, h, y, plate } = art.hud;
-  const amount = beyond(g) && stopped ? "5000兆円" : int(m * 100) + "円";
+  const amount = m === 0 ? "0円" : prize(m);
   const range = m >= 100000 ? int(Math.floor(m / 1000)) + " km" : int(m) + " m";
   const digits = stopped ? art.numerals.gold : art.numerals.white;
   const at = g.anchors.findLast(([when]) => when <= t)?.[0] ?? -1;
@@ -156,12 +168,12 @@ function countHUD(g: Flight, t: number) {
     }
   });
   text(
-    "飛距離  " + range,
-    cx,
+    range,
+    cx + w * 0.1,
     y + h * 0.89,
     Math.min(h * 0.145, w * 0.044),
     "#fff9e7",
-    w * 0.61,
+    w * 0.4,
     null,
     0,
     heavy,
