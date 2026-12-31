@@ -39,7 +39,9 @@ test("武器選択からリザルト、保存、リプレイまで", async ({
       failures.push("飛行中の読み込み " + r.url());
   });
   page.on("response", (r) => {
-    if (!r.ok() && r.url().includes("/assets/")) failures.push(r.url());
+    // 再読み込みとデバッグ入口からの遷移時には、キャッシュ検証の304が返ることがある。
+    if (r.url().includes("/assets/") && !r.ok() && r.status() !== 304)
+      failures.push(r.status() + " " + r.url());
   });
   await page.setViewportSize(
     debug ? { width: 1440, height: 900 } : { width: 390, height: 844 },
@@ -50,6 +52,14 @@ test("武器選択からリザルト、保存、リプレイまで", async ({
   const mode = (name: string) =>
     expect(screen).toHaveAttribute("data-mode", name);
   await mode("title");
+  expect(
+    await page.evaluate(() =>
+      Array.from(document.fonts)
+        .filter((f) => f.status === "loaded")
+        .map((f) => f.family)
+        .sort(),
+    ),
+  ).toEqual(["OttobiDela", "OttobiSans", "OttobiSerif"]);
   if (debug) {
     await expect(page.locator("#debug-dialog")).toBeVisible();
     await page.locator("#debug-tools select").first().selectOption("7");
