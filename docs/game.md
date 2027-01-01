@@ -57,6 +57,22 @@ X への投稿には結果とゲームのトップページの URL を含める�
 [フォント](/src/fonts.css) は Dela Gothic One、Noto Sans JP、Noto Serif JP のサブセット。文言を追加したら必要な字形の収録を確認する。
 [書体のライセンス](/public/licenses) は配信物にも含める。
 
+### Gemini Web での画像作成
+
+ローカルの melslot にある `gemini:web` を使う。以下はこのリポジトリのルートから部分修正する例。
+出力先は拡張子を付けずに指定し、参考画像は絶対パスで渡す。新規作成で参考画像が不要なら末尾の画像を省く。
+
+```sh
+mkdir -p tmp/roof
+npm --prefix "$HOME/dev/melslot" run gemini:web -- "$PWD/tmp/roof/red" \
+  '1枚目の瓦だけを2枚目中央の建物と同じ朱赤に変更。雪と構図を維持し、横長16:9で出力。' \
+  "$PWD/src/media/images/bghouse.webp" "$PWD/src/media/images/bgtown.webp"
+```
+
+専用プロファイルを共有するため、生成は1件ずつ実行する。ログインが切れたら
+`npm --prefix "$HOME/dev/melslot" run gemini:web -- login` で再認証を依頼する。
+生成結果の構図と色を確認し、配信用の寸法と形式に整えてから src/media/images に入れる。
+
 ### 武器の打撃音
 
 [武器設定](/src/rules.ts) の音源と再生速度を使う。共通の低音の倍率は既定で 0.93。
