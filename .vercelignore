@@ -1,0 +1,6 @@
+.env*
+tmp/
+dist/
+dist-debug/
+playwright-report/
+test-results/
