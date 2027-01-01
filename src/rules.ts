@@ -9,7 +9,7 @@ const tools: [
   spin: number,
   kick?: number,
 ][] = [
-  ["ちくわ", "ポフッ！", "chikuwa", 1, 1, 0],
+  ["ちくわ", "ぺちっ！", "chikuwa", 1, 1, 0],
   ["けん玉", "カポン！", "skyTomMid", 1.24, -1],
   ["ハリセン", "スパァン！", "skyClap", 1.12, 1],
   ["除夜の鐘", "ゴォーン！", "templeBell", 1, -1, 0],
