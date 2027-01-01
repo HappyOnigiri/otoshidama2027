@@ -88,12 +88,17 @@ test("武器と配当、経過時間ごとの距離", () => {
     }
   }
 });
-test("壁を破る瞬間に4mずつ進み、屋根で82〜99m、町で100m以上になる", () => {
+test("壁1枚につき1mずつ4回進み、屋根で82〜99m、町で100m以上になる", () => {
   for (const tier of demos.values()) {
     const g = lottery(0, tier);
     for (const [i, { at }] of wallBeats.entries()) {
       assert.equal(distance(g, at - 0.001), i * 4);
-      assert.equal(distance(g, at), (i + 1) * 4);
+      const next = wallBeats[i + 1]?.at ?? roofStart;
+      assert.equal(distance(g, at), i * 4 + 1);
+      for (let step = 0; step < 4; step++) {
+        const t = at + ((step + 0.5) * (next - at)) / 4;
+        assert.equal(distance(g, t), i * 4 + step + 1);
+      }
     }
     assert.equal(distance(g, roofStart), 80);
   }

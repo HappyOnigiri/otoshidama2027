@@ -189,7 +189,14 @@ const fallDuration = 0.88,
 const planetBeats = [51.5, 59, 65.5, 71.5, 77, 82].map((b) => b * beat);
 const milestones: [number, number][] = [
   [hitTime, 0],
-  ...wallBeats.map<[number, number]>(({ at }, i) => [at, (i + 1) * 4]),
+  ...wallBeats.flatMap(({ at }, i) => {
+    // 壁を破った瞬間から次の壁（最後は屋根）までに1mずつ4回加算する。
+    const interval = ((wallBeats[i + 1]?.at ?? roofStart) - at) / 4;
+    return [0, 1, 2, 3].map<[number, number]>((step) => [
+      at + step * interval,
+      i * 4 + step + 1,
+    ]);
+  }),
   [3.88, levels[0][1]],
   [4.46, 90],
   [5.23, levels[1][1]],
@@ -280,7 +287,7 @@ function distance(g: Flight, t: number) {
     const [s, m] = g.anchors[i - 1],
       [u, n] = g.anchors[i];
     if (t >= u) continue;
-    // 壁を破るたびに4mずつ進む。以降は桁を加速させ、最後だけ減速する。
+    // 壁の区間は次の加算まで表示を保ち、以降は最後だけ減速する。
     if (u <= roofTime || m === n) return m;
     const p = between((t - s) / (u - s));
     const k =
