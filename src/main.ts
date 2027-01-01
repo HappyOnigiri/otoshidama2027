@@ -142,13 +142,40 @@ function setMode(m: Mode) {
   draw(from, true);
   requestDraw();
 }
+const weaponKey = storage + ".weapons";
+function saveWeapons(ids: number[], completed: boolean) {
+  try {
+    localStorage.setItem(weaponKey, JSON.stringify({ ids, completed }));
+  } catch {}
+}
+function pickWeapons() {
+  let previous = choices;
+  try {
+    const saved = JSON.parse(localStorage.getItem(weaponKey) || "null");
+    const ids = saved?.ids;
+    if (
+      Array.isArray(ids) &&
+      ids.length === 3 &&
+      new Set(ids).size === 3 &&
+      ids.every((id) => Number.isInteger(id) && id >= 0 && id < tools.length)
+    ) {
+      if (saved.completed === false) return ids;
+      previous = ids;
+    }
+  } catch {}
+  const next = drawWeapons(previous);
+  saveWeapons(next, false);
+  return next;
+}
 function pick(demo: number | null = null) {
   if (mode === "run" || !ready) return;
   forced = __DEBUG__ && debugConfig ? debugConfig.tier : demo;
   choices =
     __DEBUG__ && debugConfig
       ? debugWeapons(debugConfig.slots, choices)
-      : drawWeapons(choices);
+      : forced !== null
+        ? drawWeapons(choices)
+        : pickWeapons();
   delete art.room;
   delete art.titleInk;
   preparePicker(choices, fire);
@@ -185,6 +212,7 @@ function finish() {
   audioScene();
   payoff(g.tier);
   setMode("result");
+  if (!g.demo) saveWeapons(choices, true);
 }
 let drawnAt = -1000;
 function draw(now: number, force = false) {

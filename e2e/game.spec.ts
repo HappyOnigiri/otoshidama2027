@@ -201,3 +201,38 @@ if (process.env.MEASURE_FLIGHT === "1")
       }
     });
   });
+
+test("リザルトまでは再読み込みしても武器の種類と順番を維持する", async ({
+  page,
+  origin,
+}, info) => {
+  test.skip(info.project.name !== "production");
+  await page.clock.install();
+  const start = async (random: number) => {
+    await expect(page.locator("#screen")).toHaveAttribute("data-mode", "title");
+    await page.evaluate((value) => {
+      Math.random = () => value;
+    }, random);
+    await page.locator("#start").click();
+    return page
+      .locator(".choice")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => button.getAttribute("aria-label")),
+      );
+  };
+  await page.goto(origin);
+  const first = await start(0.06);
+  expect(first).toHaveLength(3);
+  await page.reload();
+  expect(await start(0.7)).toEqual(first);
+  await page.locator(".choice").first().click();
+  await expect(page.locator("#screen")).toHaveAttribute("data-mode", "run");
+  await page.reload();
+  expect(await start(0.5)).toEqual(first);
+  await page.locator(".choice").first().click();
+  await page.clock.fastForward(31000);
+  await expect(page.locator("#screen")).toHaveAttribute("data-mode", "result");
+  await page.reload();
+  const next = await start(0.06);
+  expect(next.sort()).not.toEqual(first.sort());
+});
