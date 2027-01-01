@@ -181,9 +181,18 @@ function countHUD(g: Flight, t: number) {
   c.save();
   c.font = "400 " + size + "px " + heavy;
   c.textBaseline = "middle";
-  c.textAlign = "right";
+  c.textAlign = "center";
   c.fillStyle = "#fff9e7";
-  c.fillText(range, cx + w * 0.22, baseline, w * 0.31);
+  // 最大11桁と半幅のカンマ3個が収まる幅で、常に一の位から配置する。
+  const digitWidth = Math.min(size * 0.8, (w * 0.31) / 12.5);
+  let right = cx + w * 0.22;
+  for (let i = range.length - 1; i >= 0; i--) {
+    const ch = range[i];
+    const width = ch === "," ? digitWidth / 2 : digitWidth;
+    c.fillText(ch, right - width / 2, baseline, width * 0.94);
+    right -= width;
+  }
+  c.textAlign = "right";
   c.fillText(km ? "km" : "m", cx + w * 0.3, baseline, w * 0.07);
   c.restore();
   if (stopped && bump > 0)
