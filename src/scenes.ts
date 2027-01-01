@@ -15,6 +15,7 @@ import {
   layer,
   line,
   navy,
+  plum,
   reduce,
   shine,
   star,
@@ -148,6 +149,48 @@ function boom(x: number, y: number, r: number, k: number) {
 function drawEndRibbon(y: number) {
   c.drawImage(art.endRibbon, 0, y, W, H - y);
 }
+function prizeCard(m: number) {
+  const paper = "#fffbea",
+    vermilion = "#ed3816";
+  box(-289, -106, 578, 213, 18, "#ba4b12");
+  box(-289, -112, 578, 212, 18, paper, "#ffce32", 5);
+  box(-279, -102, 558, 192, 12, null, "#e5b149", 2);
+  for (const side of [-1, 1]) {
+    plum(side * 265, -87, 16, vermilion);
+    plum(side * 265, 76, 13, vermilion);
+    line([side * 215, 56, side * 139, 56], null, "#dfac47", 2);
+  }
+
+  // 数字と単位を同じベースラインに置き、長い金額は全体を縮める。
+  const amount = m < 100 ? money(m) : prize(m);
+  const size = 98;
+  const parts = amount.match(/[0-9,]+|./g)!.map((part) => {
+    const fontSize = /[0-9]/.test(part) ? size : size * 0.68;
+    const font = "900 " + fontSize + "px " + jp;
+    c.font = font;
+    return { part, font, width: c.measureText(part).width };
+  });
+  const width = parts.reduce((sum, part) => sum + part.width, 0);
+  const fit = Math.min(1, 515 / width);
+  layer(0, -40, 1, 0, () => {
+    c.scale(fit, Math.min(1, fit * 1.36));
+    c.textAlign = "left";
+    c.textBaseline = "alphabetic";
+    c.fillStyle = vermilion;
+    let left = -width / 2;
+    for (const part of parts) {
+      c.font = part.font;
+      c.fillText(part.part, left, size * 0.36);
+      left += part.width;
+    }
+  });
+
+  const distance = "飛距離　" + lengthText(m);
+  c.font = "800 27px " + jp;
+  const band = c.measureText(distance).width > 224 ? 387 : 254;
+  box(-band / 2, 29, band, 48, 24, "#102953");
+  text(distance, 0, 51, 27, paper, band - 30);
+}
 function result(g: Flight, t: number, share = false) {
   if (beyond(g)) return epilogue(g, share);
   const cx = W / 2,
@@ -218,82 +261,22 @@ function result(g: Flight, t: number, share = false) {
     text(headline, tx, ty - 152 * s, 25 * s, "#fffbea", 478 * s);
   }
   const labelW = P ? W * 0.904 : 552 * s;
-  const amt = g.m < 100 ? money(g.m) : prize(g.m);
-  const wineFill = "#7d132c";
-  if (P) {
-    logoText(
-      "お年玉ゲット！",
-      tx,
-      roomH * 0.68,
-      roomH * 0.077,
-      labelW,
-      "red",
-      -0.054,
-    );
-    box(
-      cx - W * 0.475,
-      roomH * 0.751,
-      W * 0.95,
-      roomH * 0.217,
-      18,
-      wineFill,
-      "#fff3b6",
-      3,
-    );
-    text(
-      amt,
-      cx,
-      roomH * 0.833,
-      roomH * 0.086,
-      vertical(roomH * 0.795, roomH * 0.078, "#fffdeb", "#ffe135", "#ffbc28"),
-      W * 0.9,
-      "#4f0d23",
-      4,
-    );
-    text(
-      "飛距離　" + lengthText(g.m),
-      cx,
-      roomH * 0.917,
-      roomH * 0.036,
-      "#ffdbac",
-      W * 0.86,
-      null,
-      0,
-      jp,
-    );
-  } else {
-    logoText("お年玉ゲット！", tx, ty - 50 * s, 80 * s, labelW, "red", -0.07);
-    box(
-      tx - 306 * s,
-      ty + 28 * s,
-      612 * s,
-      183 * s,
-      24 * s,
-      wineFill,
-      "#fffaab",
-      4,
-    );
-    text(
-      amt,
-      tx,
-      ty + 116 * s,
-      88 * s,
-      vertical(ty + 75 * s, 84 * s, "#fffed2", "#ffda36", "#ffb32c"),
-      568 * s,
-      "#541427",
-      4,
-    );
-    text(
-      "飛距離　" + lengthText(g.m),
-      tx,
-      ty + 250 * s,
-      29 * s,
-      navy,
-      530 * s,
-      "#fff2ba",
-      5,
-    );
-  }
+  logoText(
+    "お年玉ゲット！",
+    tx,
+    P ? roomH * 0.68 : ty - 50 * s,
+    P ? roomH * 0.077 : 80 * s,
+    labelW,
+    "red",
+    P ? -0.054 : -0.07,
+  );
+  layer(
+    tx,
+    P ? roomH * 0.86 : ty + 140 * s,
+    P ? Math.min(W / 600, roomH * 0.00102) : 1.06 * s,
+    0,
+    () => prizeCard(g.m),
+  );
   if (!share) drawEndRibbon(roomH);
   else {
     text("#めるちゃもお年玉", cx, H * 0.045, 24, navy, W - 50);
