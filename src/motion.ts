@@ -85,7 +85,7 @@ function nearPass(m: Motion, t: number, v: number, space: boolean) {
     beforeCloud = t < 5.53;
   fade(v, () => {
     const phase = m.path;
-    for (let i = 0; i < 44; i++) {
+    for (let i = space ? 0 : 26; i < 44; i++) {
       const p = splinters[i],
         sign = i % 2 === 0 ? -1 : 1;
       const u =
@@ -102,18 +102,16 @@ function nearPass(m: Motion, t: number, v: number, space: boolean) {
                   0.145 * u)) +
           0.032 * W * m.side;
       if (i < 26) {
-        if (space) {
-          const r = (0.0012 + 0.0009 * p.th) * H;
-          dot(
-            x,
-            y,
-            r,
-            "#e1faffc7",
-            null,
-            0,
-            r * (1.18 + m.power * 2.5 + 2.8 * (m.cruise - 1)),
-          );
-        }
+        const r = (0.0012 + 0.0009 * p.th) * H;
+        dot(
+          x,
+          y,
+          r,
+          "#e1faffc7",
+          null,
+          0,
+          r * (1.18 + m.power * 2.5 + 2.8 * (m.cruise - 1)),
+        );
         continue;
       }
       const a = H * (0.014 + 0.006 * p.th) * (1 + u * 0.65),

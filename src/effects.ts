@@ -10,7 +10,6 @@ import {
   dot,
   fade,
   layer,
-  line,
   reduce,
   shine,
   star,
@@ -31,11 +30,34 @@ const splinters = Array.from({ length: 114 }, (_, i) => {
     k: i % 7,
   };
 });
+// 三角形の先端と底辺が同じ側の画面外にあれば、パスを作らない。
+function streak(
+  x: number,
+  y: number,
+  endX: number,
+  endY: number,
+  dx: number,
+  dy: number,
+  color: string,
+) {
+  if (
+    (x < 0 && endX + Math.abs(dx) < 0) ||
+    (x > W && endX - Math.abs(dx) > W) ||
+    (y < 0 && endY + Math.abs(dy) < 0) ||
+    (y > H && endY - Math.abs(dy) > H)
+  )
+    return;
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(endX - dx, endY + dy);
+  c.lineTo(endX + dx, endY - dy);
+  c.closePath();
+  c.fillStyle = color;
+  c.fill();
+}
 function tunnel(x: number, y: number, t: number, v: number, sky = false) {
   if (reduce || v <= 0) return;
   fade(v, () => {
-    c.save();
-    c.translate(x, y);
     for (const p of splinters) {
       const q = (p.z + t * p.speed) % 1,
         a = 0.15 + 0.83 * q * q,
@@ -43,21 +65,21 @@ function tunnel(x: number, y: number, t: number, v: number, sky = false) {
       const u = p.dx * W * a,
         b = p.dy * H * a,
         w = p.th * q;
-      if (p.k === 0) star(u, b, w * 4 + 2, "#fffbc6", q);
-      else
-        line(
-          [
-            u,
-            b,
-            u * d - w * p.dy,
-            b * d + w * p.dx,
-            u * d + w * p.dy,
-            b * d - w * p.dx,
-          ],
+      if (p.k === 0) {
+        const r = w * 4 + 2;
+        if (x + u >= -r && x + u <= W + r && y + b >= -r && y + b <= H + r)
+          star(x + u, y + b, r, "#fffbc6", q);
+      } else
+        streak(
+          x + u,
+          y + b,
+          x + u * d,
+          y + b * d,
+          w * p.dy,
+          w * p.dx,
           p.k <= 1 ? "#ffdc7699" : sky ? "#e3f8ff9e" : "#fff7eb94",
         );
     }
-    c.restore();
   });
 }
 function rain(t: number, gain: number, phase: number, cruise: number) {
@@ -71,8 +93,13 @@ function rain(t: number, gain: number, phase: number, cruise: number) {
         y = (a * 1.62 - 0.44) * H;
       const l = H * (0.052 + 0.028 * p.k) * (1 + 0.68 * (cruise - 1)),
         w = 0.7 + p.th * 0.41;
-      line(
-        [x, y, x + l * spread - w, y + l, x + l * spread + w, y + l],
+      streak(
+        x,
+        y,
+        x + l * spread,
+        y + l,
+        w,
+        0,
         i % 9 === 0 ? "#ffdf87ba" : "#f2ffff8c",
       );
     }

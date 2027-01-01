@@ -161,15 +161,14 @@ function text(
   c.fillText(str, x, y, maxW);
   c.restore();
 }
-function star(x: number, y: number, r: number, f: Color, tilt = 0) {
+// 星は同じ輪郭を回転・拡縮して使う。
+const sparkle = new Path2D(
+  "M0 -1 Q.065 -.065 1 0 Q.065 .065 0 1 Q-.065 .065 -1 0 Q-.065 -.065 0 -1Z",
+);
+function star(x: number, y: number, r: number, f: string, tilt = 0) {
   layer(x, y, r, tilt, () => {
-    c.beginPath();
-    c.moveTo(0, -1);
-    for (let j = 0; j < 4; j++) {
-      c.quadraticCurveTo(0.065, -0.065, 1, 0);
-      c.rotate(PI / 2);
-    }
-    paint(f);
+    c.fillStyle = f;
+    c.fill(sparkle);
   });
 }
 function plum(
