@@ -58,9 +58,9 @@ X への投稿には結果とゲームのトップページの URL を含める�
 ### 武器の打撃音
 
 [武器設定](/src/rules.ts) の音源と再生速度を使う。共通の低音の倍率は既定で 0.93。
-ちくわと鐘は素材の響きを残すため低音を抜き、フライパン・ばねパンチ・羽子板は控えめに、マグロは重めに重ねる。
+ちくわと鐘は素材の響きを残すため低音を抜き、フライパン・ばねパンチ・羽子板・聖剣は控えめに、マグロは重めに重ねる。
 
-次の音は [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja) の録音から一打を切り出し、モノラル化、音量調整、フェード処理を行った。
+次の音は [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja) の素材から必要な部分を切り出し、モノラル化、音量調整、フェード処理を行った。
 
 - ちくわ — [濡れタオルで脚を打つ（adviseme333 · 679391）](https://freesound.org/people/adviseme333/sounds/679391/)
 - 除夜の鐘 — [飛騨の里の梵鐘（Vurca · 397352）](https://freesound.org/people/Vurca/sounds/397352/)
@@ -68,3 +68,4 @@ X への投稿には結果とゲームのトップページの URL を含める�
 - マグロ — [魚が地面を打つ音（kyles · 637530）](https://freesound.org/people/kyles/sounds/637530/)
 - ばねパンチ — [口琴の弾み（magnuswaker · 540788）](https://freesound.org/people/magnuswaker/sounds/540788/)
 - 羽子板 — [バットの打音（martinimeniscus · 162873）](https://freesound.org/people/martinimeniscus/sounds/162873/) と [パンチ（Kinoton · 503277）](https://freesound.org/people/Kinoton/sounds/503277/) を重ねた音
+- 聖剣・初日の出 — 極太レーザー乱射。[neopolitansixth · 582462](https://freesound.org/people/neopolitansixth/sounds/582462/)、[SecureSubset · 783986](https://freesound.org/people/SecureSubset/sounds/783986/)、[Kinoton · 369516](https://freesound.org/people/Kinoton/sounds/369516/)、[nicorico_120 · 808062](https://freesound.org/people/nicorico_120/sounds/808062/) の4素材を重ねた音。
