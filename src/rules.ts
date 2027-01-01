@@ -157,7 +157,7 @@ function postText(g: Flight) {
   );
 }
 const beat = 60 / 181;
-const hitTime = 0.58,
+const hitTime = 0.46,
   cloudTime = 8.11,
   planeTime = 9.25,
   frostTime = 9.87,

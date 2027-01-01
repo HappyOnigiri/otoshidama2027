@@ -10,6 +10,7 @@ import {
   level,
   postText,
   prize,
+  hitTime,
   metreBeats,
   demos,
   wallBeats,
@@ -93,6 +94,7 @@ test("武器と配当、経過時間ごとの距離", () => {
 test("壁の間隔と破壊音の高さは5枚目と9枚目だけで切り替わる", () => {
   assert.equal(wallBeats.length, 20);
   assert.equal(wallBeats[0].at, 0.8);
+  assert(Math.abs(wallBeats[0].at - hitTime - 0.34) < 1e-9);
   for (const [i, { at, pitchStep }] of wallBeats.entries()) {
     assert.equal(pitchStep, i < 4 ? 0 : i < 8 ? 4 : 7);
     if (i === 0) continue;

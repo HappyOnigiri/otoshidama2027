@@ -138,7 +138,7 @@ function opening(g: Flight, t: number, m: Motion) {
     u = t - hitTime;
   if (t < wallBeats[0].at) {
     c.drawImage(art.aim, 0, 0, W, H);
-    const z = cut((t - 0.26) / 0.29);
+    const z = cut((t - 0.26) / (hitTime - 0.26 - 0.03));
     mel(
       cx,
       cy + h * (0.14 - 0.13 * z * z),
@@ -147,7 +147,7 @@ function opening(g: Flight, t: number, m: Motion) {
       g.spin * (0.082 + z * 0.047),
     );
     if (u > 0) boom(cx, cy, h * 0.93, u / 0.5);
-    if (t < 0.43) flash(t - 0.26, 0.18);
+    if (t < hitTime) flash(t - 0.26, 0.1);
   }
   if (t > 0.65) {
     const i = wallBeats.findLastIndex(({ at }) => t >= at);
