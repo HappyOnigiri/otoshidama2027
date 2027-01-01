@@ -178,13 +178,11 @@ if (process.env.MEASURE_FLIGHT === "1")
       console.log(
         "開始秒（-1は全体） / 回数 / コールバック時間 / 更新間隔 (ms, p50/p95/p99/最大) / 25ms超の間隔の数",
       );
-      const frames = rows
-        .slice(1)
-        .map(([t, cpu], i) => ({
-          s: (t - rows[0][0]) / 1000,
-          gap: t - rows[i][0],
-          cpu,
-        }));
+      const frames = rows.slice(1).map(([t, cpu], i) => ({
+        s: (t - rows[0][0]) / 1000,
+        gap: t - rows[i][0],
+        cpu,
+      }));
       for (const s of [-1, 0, 3, 6, 9, 12, 15, 18, 21, 24, 27]) {
         const f = frames.filter((r) => s < 0 || (r.s >= s && r.s < s + 3));
         const stats = (a: number[]) => {
