@@ -8,6 +8,7 @@ import { tools, townCaptionEnd } from "../src/rules.ts";
 
 const fps = 30,
   rate = 48000,
+  titleFrames = fps,
   pickFrame = 48;
 const frames = pickFrame + Math.ceil(townCaptionEnd * fps);
 const names = ["マグロ", "除夜の鐘", "聖剣・初日の出"];
@@ -58,6 +59,18 @@ async function record(page: Page, url: string, work: string) {
   await page.clock.pauseAt(new Date(10000));
   await page.goto(url);
   await page.locator('[data-mode="title"]').waitFor({ state: "attached" });
+  // タイトルのフェードが終わってから、Canvas 外のスタートボタンも含めて撮る。
+  await page.locator("#start").waitFor({ state: "visible" });
+  await page.clock.fastForward(500);
+  for (let i = 0; i < titleFrames; i++) {
+    await page.screenshot({
+      path: join(work, i + ".jpg"),
+      quality: 97,
+    });
+    await page.clock.fastForward(
+      Math.round(((i + 1) * 1000) / fps) - Math.round((i * 1000) / fps),
+    );
+  }
   await page.evaluate(() => document.getElementById("start")!.click());
   assert.deepEqual(
     await page
@@ -106,7 +119,10 @@ async function record(page: Page, url: string, work: string) {
           .toDataURL("image/jpeg", 0.97)
           .split(",")[1],
     );
-    await writeFile(join(work, i + ".jpg"), Buffer.from(data, "base64"));
+    await writeFile(
+      join(work, i + titleFrames + ".jpg"),
+      Buffer.from(data, "base64"),
+    );
   }
   assert.deepEqual(errors, []);
   assert(
@@ -167,7 +183,7 @@ try {
     "-crf",
     "16",
     "-af",
-    `afade=t=out:st=${frames / fps - 0.2}:d=0.2`,
+    `afade=t=out:st=${frames / fps - 0.2}:d=0.2,adelay=${(titleFrames * rate) / fps}S`,
     "-c:a",
     "aac",
     "-b:a",
@@ -183,7 +199,11 @@ try {
       { encoding: "utf8" },
     ),
   );
-  assert.equal(Number(streams[0].nb_frames), frames);
+  assert.equal(Number(streams[0].nb_frames), titleFrames + frames);
+  assert(
+    Math.abs(Number(streams[1].duration) - (titleFrames + frames) / fps) <
+      1 / fps,
+  );
   assert.equal(streams[1].codec_name, "aac");
   await rename(movie, output);
   console.log(output);
