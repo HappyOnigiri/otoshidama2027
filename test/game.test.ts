@@ -11,7 +11,6 @@ import {
   postText,
   prize,
   hitTime,
-  metreBeats,
   demos,
   wallBeats,
   roofStart,
@@ -78,8 +77,6 @@ test("武器と配当、経過時間ごとの距離", () => {
     }
     assert.equal(distance(g, g.finish), g.m);
     for (const [t, m] of g.anchors) assert.equal(distance(g, t), m);
-    for (let t = 0; t < metreBeats.length; t++)
-      assert.equal(distance(g, metreBeats[t] + 0.04), t + 1);
     assert.equal(g.hits.length, Math.min(6, Math.max(0, g.tier - 3)));
   }
   for (let w = 0; w < 10; w++) {
@@ -90,6 +87,19 @@ test("武器と配当、経過時間ごとの距離", () => {
       if (key === "jupiter") assert.equal(g.m * 100, 62e12);
     }
   }
+});
+test("壁を破る瞬間に4mずつ進み、屋根で82〜99m、町で100m以上になる", () => {
+  for (const tier of demos.values()) {
+    const g = lottery(0, tier);
+    for (const [i, { at }] of wallBeats.entries()) {
+      assert.equal(distance(g, at - 0.001), i * 4);
+      assert.equal(distance(g, at), (i + 1) * 4);
+    }
+    assert.equal(distance(g, roofStart), 80);
+  }
+  assert.equal(lottery(0, 0).m, 82);
+  assert.equal(levels[0][2], 99);
+  assert.equal(lottery(0, 1).m, 100);
 });
 test("壁の間隔と破壊音の高さは5枚目と9枚目だけで切り替わる", () => {
   assert.equal(wallBeats.length, 20);

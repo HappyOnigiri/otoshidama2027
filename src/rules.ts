@@ -68,8 +68,8 @@ const limits = tools.map(([name]) => {
 });
 // 飛距離はゲーム上のコース。単位は m。行は、到達先・区間の下限・上限・丸め幅。
 const levels: [name: string, min: number, max: number, step: number][] = [
-  ["屋根", 12, 49, 1],
-  ["町の上空", 50, 3775, 1],
+  ["屋根", 82, 99, 1],
+  ["町の上空", 100, 3775, 1],
   ["雲の上", 3776, 99999, 1],
   ["宇宙", 100000, 384399000, 1000],
   ["月", 384400000, 564400000, 100000],
@@ -166,7 +166,6 @@ const hitTime = 0.46,
   heatTime = 37 * beat,
   blazeTime = 39.5 * beat,
   orbitTime = 43 * beat;
-const metreBeats = [0.8, 1.47, 2.06, 2.54, 2.91, 3.18, 3.41, 3.59, 3.74, 3.88];
 // 5枚目と9枚目に入る間隔から、テンポと破壊音の高さを同時に切り替える。
 const wallBeats: { at: number; pitchStep: number }[] = [];
 for (const [count, gap, pitchStep] of [
@@ -177,7 +176,7 @@ for (const [count, gap, pitchStep] of [
   for (let i = 0; i < count; i++) {
     const previous = last(wallBeats);
     wallBeats.push({
-      at: previous ? previous.at + gap : metreBeats[0],
+      at: previous ? previous.at + gap : 0.8,
       pitchStep,
     });
   }
@@ -190,10 +189,11 @@ const fallDuration = 0.88,
 const planetBeats = [51.5, 59, 65.5, 71.5, 77, 82].map((b) => b * beat);
 const milestones: [number, number][] = [
   [hitTime, 0],
-  ...metreBeats.map<[number, number]>((t, i) => [t, i + 1]),
-  [4.46, 20],
-  [5.23, 50],
-  [5.79, 100],
+  ...wallBeats.map<[number, number]>(({ at }, i) => [at, (i + 1) * 4]),
+  [3.88, levels[0][1]],
+  [4.46, 90],
+  [5.23, levels[1][1]],
+  [5.79, 200],
   [6.83, 500],
   [7.28, 1000],
   [cloudTime, 3776],
@@ -280,8 +280,8 @@ function distance(g: Flight, t: number) {
     const [s, m] = g.anchors[i - 1],
       [u, n] = g.anchors[i];
     if (t >= u) continue;
-    // 前半は1mごとに音と数字を止める。以降は桁を加速させ、最後だけ減速する。
-    if (m < 10 || m === n) return m;
+    // 壁を破るたびに4mずつ進む。以降は桁を加速させ、最後だけ減速する。
+    if (u <= roofTime || m === n) return m;
     const p = between((t - s) / (u - s));
     const k =
       i === g.anchors.length - 1 && u !== orbitTime ? 1 - (1 - p) ** 2 : p;
@@ -347,7 +347,6 @@ export {
   levels,
   lottery,
   maxDuration,
-  metreBeats,
   money,
   moonIndex,
   orbitTime,

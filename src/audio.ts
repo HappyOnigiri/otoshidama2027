@@ -11,7 +11,6 @@ import {
   frostTime,
   heatTime,
   hitTime,
-  metreBeats,
   moonIndex,
   orbitTime,
   planeTime,
@@ -163,7 +162,19 @@ function playFX(g: Flight) {
       Math.min(length, 0.22),
     );
   });
-  metreBeats.forEach((t, i) => {
+  const payBeats = [
+    wallBeats[0].at,
+    1.47,
+    2.06,
+    2.54,
+    2.91,
+    3.18,
+    3.41,
+    3.59,
+    3.74,
+    3.88,
+  ];
+  payBeats.forEach((t, i) => {
     sample("payGain", t, 0.48 - i * 0.022, 0.92 + i * 0.067, 0.193);
   });
   sample("skyBoom", roofTime, 1);
