@@ -110,13 +110,6 @@ function sample(
     src.loopEnd = b.a.duration;
     src.start(when);
     const level = b.gain * mul;
-    // 炎の立ち上がりでは曲を保ち、突破直前の0.15秒だけ風と一緒に引く。
-    if (duration > orbitTime) {
-      g.gain.setValueAtTime(level, when + orbitTime - 0.215);
-      g.gain.linearRampToValueAtTime(0.012, when + orbitTime - 0.15);
-      g.gain.setValueAtTime(0.012, when + orbitTime - 0.01);
-      g.gain.linearRampToValueAtTime(level, when + orbitTime + 0.06);
-    }
     g.gain.setValueAtTime(level, when + duration - 0.21);
     g.gain.linearRampToValueAtTime(0, when + duration);
     src.stop(when + duration + 0.02);
