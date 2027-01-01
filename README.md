@@ -1,5 +1,9 @@
 # ぶっ飛びお年玉2027
 
+[![ぶっ飛びお年玉2027のロゴと、お年玉袋を持つめるちゃも](/public/ogp.jpg)](https://melchamoon-otoshidama2027.vercel.app/)
+
+[ブラウザで遊ぶ](https://melchamoon-otoshidama2027.vercel.app/)
+
 3 つの武器から 1 つ選び、めるちゃもを飛ばして厄払い。飛距離に応じたゲーム内のお年玉がもらえる、最長 30 秒の運試しゲームです。
 
 ## 起動
