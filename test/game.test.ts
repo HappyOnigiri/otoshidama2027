@@ -23,15 +23,15 @@ import {
   maxDuration,
 } from "../src/rules.ts";
 import { motion } from "../src/physics.ts";
-test("カウント中は下位の4桁がゼロでも単位の位置を保つ", () => {
-  assert.equal(prize(0, "counting"), "0円");
-  assert.equal(prize(100, "counting"), "1万0000円");
-  assert.equal(prize(1_000_001, "counting"), "1億0000万0100円");
+test("飛行画面では下位の4桁を保ち、リザルトでゼロを省く", () => {
+  assert.equal(prize(0, "hud"), "0円");
+  assert.equal(prize(100, "hud"), "1万0000円");
+  assert.equal(prize(100), "1万円");
+  assert.equal(prize(101, "hud"), "1万0100円");
+  assert.equal(prize(101), "1万100円");
+  assert.equal(prize(1_000_001, "hud"), "1億0000万0100円");
   for (const m of [10_000_000_000, 10_000_000_101, 19_999_999_999]) {
-    assert.equal(
-      prize(m, "counting").replace(/\d/g, "#"),
-      "#兆####億####万####円",
-    );
+    assert.equal(prize(m, "hud").replace(/\d/g, "#"), "#兆####億####万####円");
   }
   assert.equal(prize(10_000_000_000), "1兆円");
 });

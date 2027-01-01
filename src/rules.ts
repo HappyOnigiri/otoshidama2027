@@ -111,7 +111,7 @@ function drawWeapons(previous: number[] = [], rnd = Math.random) {
   return pool.slice(0, 3).sort((a, b) => rarity[a] - rarity[b]);
 }
 const money = (n: number) => int(n * 100) + "円";
-function prize(n: number, mode: "compact" | "counting" = "compact") {
+function prize(n: number, mode: "compact" | "hud" = "compact") {
   const num = n * 100;
   let result = "";
   for (const [u, suffix] of [
@@ -121,7 +121,7 @@ function prize(n: number, mode: "compact" | "counting" = "compact") {
     [1, ""],
   ] as const) {
     const value = Math.floor(num / u) % 10000;
-    if (mode === "counting" && result)
+    if (mode === "hud" && result)
       result += String(value).padStart(4, "0") + suffix;
     else if (value) result += value + suffix;
   }

@@ -133,7 +133,7 @@ function countHUD(g: Flight, t: number) {
   const m = distance(g, t),
     stopped = t >= g.stop;
   const { w, h, y, plate } = art.hud;
-  const amount = prize(m, stopped ? "compact" : "counting");
+  const amount = prize(m, "hud");
   const digits = stopped ? art.numerals.gold : art.numerals.white;
   const at = g.anchors.findLast(([when]) => when <= t)?.[0] ?? -1;
   const bump = reduce ? 0 : Math.max(0, 1 - (t - at) / (stopped ? 0.32 : 0.2));
@@ -163,7 +163,7 @@ function countHUD(g: Flight, t: number) {
     for (const ch of amount) {
       const { glyph, advance } = digits[ch];
       // 数字だけを中心から弾ませ、単位の位置と大きさは変えない。
-      const pulse = ch >= "0" && ch <= "9" ? 1 + 0.08 * bump : 1;
+      const pulse = !stopped && ch >= "0" && ch <= "9" ? 1 + 0.08 * bump : 1;
       c.drawImage(
         glyph,
         left + advance / 2 - 60,
