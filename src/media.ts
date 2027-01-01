@@ -38,6 +38,10 @@ export const images = {
   bgforever: new URL("./media/images/bgforever.webp", import.meta.url).href,
 };
 export const sounds = {
+  paddleHit: [
+    1.15,
+    new URL("./media/audio/paddleHit.wav", import.meta.url).href,
+  ],
   springPunch: [
     1.15,
     new URL("./media/audio/springPunch.wav", import.meta.url).href,

@@ -58,7 +58,7 @@ X への投稿には結果とゲームのトップページの URL を含める�
 ### 武器の打撃音
 
 [武器設定](/src/rules.ts) の音源と再生速度を使う。共通の低音の倍率は既定で 0.93。
-ちくわと鐘は素材の響きを残すため低音を抜き、フライパンとばねパンチは控えめに、マグロは重めに重ねる。
+ちくわと鐘は素材の響きを残すため低音を抜き、フライパン・ばねパンチ・羽子板は控えめに、マグロは重めに重ねる。
 
 次の音は [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja) の録音から一打を切り出し、モノラル化、音量調整、フェード処理を行った。
 
@@ -67,3 +67,4 @@ X への投稿には結果とゲームのトップページの URL を含める�
 - フライパン — [フライパンの一撃（Whiprealgood · 529567）](https://freesound.org/people/Whiprealgood/sounds/529567/)
 - マグロ — [魚が地面を打つ音（kyles · 637530）](https://freesound.org/people/kyles/sounds/637530/)
 - ばねパンチ — [口琴の弾み（magnuswaker · 540788）](https://freesound.org/people/magnuswaker/sounds/540788/)
+- 羽子板 — [バットの打音（martinimeniscus · 162873）](https://freesound.org/people/martinimeniscus/sounds/162873/) と [パンチ（Kinoton · 503277）](https://freesound.org/people/Kinoton/sounds/503277/) を重ねた音
