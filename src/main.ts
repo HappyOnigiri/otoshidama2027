@@ -288,8 +288,10 @@ function tick(now: number) {
   draw(now);
   requestDraw();
 }
-// テスト用の固定到達点はURLから初回だけ指定可能。通常のプレイは常にランダム。
-$("start").onclick = () => {
+game.onclick = ({ target }) => {
+  if (mode !== "title" || !(target instanceof Element)) return;
+  if (target.closest("button:not(#start), dialog")) return;
+  // テスト用の固定到達点はURLから初回だけ指定可能。通常のプレイは常にランダム。
   const key = new URLSearchParams(location.search).get("demo");
   pick(__DEBUG__ ? demos.get(key ?? "") : null);
 };

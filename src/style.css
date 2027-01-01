@@ -341,6 +341,9 @@ a:active {
 #title {
   display: none;
 }
+#screen[data-mode="title"] {
+  cursor: pointer;
+}
 [data-mode="title"] #title {
   display: block;
   position: absolute;

@@ -23,6 +23,24 @@ const test = base.extend<{}, { origin: string }>({
     { scope: "worker" },
   ],
 });
+test.describe("タイトル画面のタップ", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("音の切り替えでは開始せず、背景をタップすると武器選択に進む", async ({
+    page,
+    origin,
+  }) => {
+    await page.goto(origin);
+    const screen = page.locator("#screen");
+    await expect(screen).toHaveAttribute("data-mode", "title");
+    await page.locator("#sound").tap();
+    await expect(screen).toHaveAttribute("data-mode", "title");
+    await screen.tap({ position: { x: 195, y: 200 } });
+    await expect(screen).toHaveAttribute("data-mode", "idle");
+    await expect(page.locator(".choice")).toHaveCount(3);
+  });
+});
+
 test("武器選択からリザルト、保存、リプレイまで", async ({
   page,
   origin,
