@@ -36,11 +36,13 @@ async function preparePictures() {
   prepareCloud(art["climb-cloud"]);
   prepareRoof(art.bghouse);
   prepareGhost(art.bgforever);
-  for (const key of ["bghouse", "bgforever"]) {
-    const image = art[key];
-    if ("close" in image) image.close();
-    delete art[key];
-  }
+  releasePicture("bghouse");
+  releasePicture("bgforever");
+}
+function releasePicture(key: string) {
+  const image = art[key];
+  if ("close" in image) image.close();
+  delete art[key];
 }
 
-export { preparePictures };
+export { preparePictures, releasePicture };

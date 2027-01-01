@@ -55,7 +55,7 @@ import { prepareBursts } from "./effects.ts";
 import { flight } from "./rush.ts";
 import { result, saveCard } from "./scenes.ts";
 import { prepareHud } from "./prize.ts";
-import { preparePictures } from "./load.ts";
+import { preparePictures, releasePicture } from "./load.ts";
 import { prepareMotion } from "./motion.ts";
 import { prepareStratosphere } from "./stratosphere.ts";
 type Mode = "load" | "title" | "idle" | "run" | "result";
@@ -102,7 +102,6 @@ function size() {
   canvas.height = Math.round(h * dpr);
   setup(canvas.getContext("2d"));
   c.scale(canvas.width / W, canvas.height / H);
-  delete art.win;
 
   const { base, u } = layout(),
     cx = W / 2;
@@ -154,7 +153,6 @@ function pick(demo: number | null = null) {
   delete art.titleInk;
   preparePicker(choices, fire);
 
-  delete art.win;
   $("status").textContent = "武器を選べ！";
   $("post").removeAttribute("href");
   audioScene();
@@ -219,9 +217,11 @@ function draw(now: number, force = false) {
     if (panels.length) panels.length = 0;
     flight(g, elapsed);
   } else if (mode === "result") {
-    if (!art.win)
-      art.win = buffer(W, H, () => result(g, 1), Math.min(2, canvas.width / W));
-    c.drawImage(art.win, 0, 0, W, H);
+    // 光のフェードは CSS に任せ、全画面の転写を繰り返さない。
+    c.save();
+    result(g, 1);
+    c.restore();
+    return;
   } else if (mode === "idle") drawCutIn(reduce ? 1 : t);
   else poster(reduce ? 0 : t);
   if (
@@ -240,20 +240,25 @@ function draw(now: number, force = false) {
       157,
     );
   }
-  const k = mode === "result" ? 0.44 : 0.21;
+  const k = 0.21;
   if (!reduce && t < k && mode !== "run")
     fade((1 - t / k) * 0.83, () => box(0, 0, W, H, 0, "#fff7c8"));
 }
 function requestDraw() {
-  if (!raf && ready && !document.hidden && (!__DEBUG__ || !dialog().open))
+  if (
+    mode !== "result" &&
+    !raf &&
+    ready &&
+    !document.hidden &&
+    (!__DEBUG__ || !dialog().open)
+  )
     raf = requestAnimationFrame(tick);
 }
 function tick(now: number) {
   raf = 0;
   if (document.hidden || (__DEBUG__ && dialog().open)) return;
   draw(now);
-  // 結果が静止したら、次の操作まで描画ループ自体を止める。
-  if (mode !== "result" || (!reduce && drawnAt - from < 440)) requestDraw();
+  requestDraw();
 }
 // テスト用の固定到達点はURLから初回だけ指定可能。通常のプレイは常にランダム。
 $("start").onclick = () => {
@@ -332,7 +337,13 @@ async function init() {
   ]);
   prepareMotion();
   prepareStratosphere();
-  art.decals = tools.map((_, i) => makeDecal(art["tool" + i]));
+  art.decals = tools.map((_, i) => {
+    const key = "tool" + i;
+    const decal = makeDecal(art[key]);
+    // 元画像はデバッグの武器指定欄でのみ再利用する。
+    if (!__DEBUG__) releasePicture(key);
+    return decal;
+  });
   try {
     prepareAudio();
     if (ac?.state === "running") ac.suspend().catch(() => {});

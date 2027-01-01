@@ -22,7 +22,6 @@ export const images = {
   air0: new URL("./media/images/air0.webp", import.meta.url).href,
   air1: new URL("./media/images/air1.webp", import.meta.url).href,
   air2: new URL("./media/images/air2.webp", import.meta.url).href,
-  air3: new URL("./media/images/air3.webp", import.meta.url).href,
   air4: new URL("./media/images/air4.webp", import.meta.url).href,
   air5: new URL("./media/images/air5.webp", import.meta.url).href,
   planet0: new URL("./media/images/planet0.webp", import.meta.url).href,

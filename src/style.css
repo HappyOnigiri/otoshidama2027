@@ -37,6 +37,22 @@ canvas {
   inset: 0;
   pointer-events: none;
 }
+@media (prefers-reduced-motion: no-preference) {
+  #screen[data-mode="result"] {
+    background: #fff7c8;
+  }
+  [data-mode="result"] #field {
+    animation: reveal-result 440ms linear;
+  }
+}
+@keyframes reveal-result {
+  from {
+    opacity: 0.17;
+  }
+  to {
+    opacity: 1;
+  }
+}
 #loading {
   display: none;
   position: absolute;
