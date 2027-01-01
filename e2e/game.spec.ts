@@ -134,3 +134,72 @@ test("武器選択からリザルト、保存、リプレイまで", async ({
   }
   expect(failures).toEqual([]);
 });
+
+if (process.env.MEASURE_FLIGHT === "1")
+  test.describe("性能測定", () => {
+    test.use({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2.75,
+      isMobile: true,
+      hasTouch: true,
+    });
+    test("実時間の飛行", async ({ page, origin }, info) => {
+      test.skip(info.project.name !== "debug", "到達点を固定するため");
+      test.setTimeout(85000);
+      const session = await page.context().newCDPSession(page);
+      await page.addInitScript(() => {
+        let seed = 47;
+        Math.random = () =>
+          (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+        const raf = window.requestAnimationFrame.bind(window);
+        const rows: number[][] = [];
+        Object.assign(window, { rows });
+        window.requestAnimationFrame = (fn) =>
+          raf((t) => {
+            const start = performance.now();
+            const run =
+              document.getElementById("screen")?.dataset.mode === "run";
+            fn(t);
+            if (run) rows.push([t, performance.now() - start]);
+          });
+      });
+      await page.goto(origin + "/debug.html");
+      await page.locator("#debug-tools select").first().selectOption("7");
+      await page.getByRole("radio", { name: "宇宙の彼方" }).check();
+      await page.locator("#debug-play").click();
+      await session.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+      await page.locator(".choice").first().click();
+      await page.locator("[data-mode=result]").waitFor({ timeout: 40000 });
+      const rows = await page.evaluate(
+        () => (window as unknown as { rows: number[][] }).rows,
+      );
+      expect(rows.length).toBeGreaterThan(1);
+      console.log("リザルトへの遷移 (ms)", rows.at(-1)![1].toFixed(1));
+      console.log(
+        "開始秒（-1は全体） / 回数 / コールバック時間 / 更新間隔 (ms, p50/p95/p99/最大) / 25ms超の間隔の数",
+      );
+      const frames = rows
+        .slice(1)
+        .map(([t, cpu], i) => ({
+          s: (t - rows[0][0]) / 1000,
+          gap: t - rows[i][0],
+          cpu,
+        }));
+      for (const s of [-1, 0, 3, 6, 9, 12, 15, 18, 21, 24, 27]) {
+        const f = frames.filter((r) => s < 0 || (r.s >= s && r.s < s + 3));
+        const stats = (a: number[]) => {
+          a.sort((a, b) => a - b);
+          return [0.5, 0.95, 0.99, 1]
+            .map((p) => a[Math.ceil(p * a.length) - 1]?.toFixed(1))
+            .join("/");
+        };
+        console.log(
+          s,
+          f.length,
+          stats(f.map((r) => r.cpu)),
+          stats(f.map((r) => r.gap)),
+          f.filter((r) => r.gap > 25).length,
+        );
+      }
+    });
+  });
