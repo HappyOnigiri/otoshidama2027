@@ -140,7 +140,8 @@ function playFX(g: Flight) {
   sample("pageTurn", 0, 0.92, 1.38);
   sample("rush", 0, 1, 1, beyond(g) ? 29.3 : g.hang + 0.02);
   sample(tool[2], hitTime, 1.14, tool[3]);
-  sample("skyKick", hitTime, 0.93);
+  const kick = tool[5] ?? 0.93;
+  if (kick) sample("skyKick", hitTime, kick);
   sample("skySoar", hitTime + 0.11, 0.54, 1.12);
   wallBeats.forEach(({ at, pitchStep }, i) => {
     const rapid = i >= 4;

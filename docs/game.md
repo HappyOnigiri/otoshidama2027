@@ -54,3 +54,16 @@ X への投稿には結果とゲームのトップページの URL を含める�
 [画像の展開](/src/load.ts) と音声のデコード、書体の読み込みはタイトル表示前に終える。
 [フォント](/src/fonts.css) は Dela Gothic One、Noto Sans JP、Noto Serif JP のサブセット。文言を追加したら必要な字形の収録を確認する。
 [書体のライセンス](/public/licenses) は配信物にも含める。
+
+### 武器の打撃音
+
+[武器設定](/src/rules.ts) の音源と再生速度を使う。共通の低音の倍率は既定で 0.93。
+ちくわと鐘は素材の響きを残すため低音を抜き、フライパンとばねパンチは控えめに、マグロは重めに重ねる。
+
+次の音は [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja) の録音から一打を切り出し、モノラル化、音量調整、フェード処理を行った。
+
+- ちくわ — [濡れタオルで脚を打つ（adviseme333 · 679391）](https://freesound.org/people/adviseme333/sounds/679391/)
+- 除夜の鐘 — [飛騨の里の梵鐘（Vurca · 397352）](https://freesound.org/people/Vurca/sounds/397352/)
+- フライパン — [フライパンの一撃（Whiprealgood · 529567）](https://freesound.org/people/Whiprealgood/sounds/529567/)
+- マグロ — [魚が地面を打つ音（kyles · 637530）](https://freesound.org/people/kyles/sounds/637530/)
+- ばねパンチ — [口琴の弾み（magnuswaker · 540788）](https://freesound.org/people/magnuswaker/sounds/540788/)

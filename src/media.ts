@@ -38,6 +38,20 @@ export const images = {
   bgforever: new URL("./media/images/bgforever.webp", import.meta.url).href,
 };
 export const sounds = {
+  springPunch: [
+    1.15,
+    new URL("./media/audio/springPunch.wav", import.meta.url).href,
+  ],
+  tuna: [1.15, new URL("./media/audio/tuna.wav", import.meta.url).href],
+  fryingPan: [
+    1.15,
+    new URL("./media/audio/fryingPan.wav", import.meta.url).href,
+  ],
+  templeBell: [
+    1.15,
+    new URL("./media/audio/templeBell.wav", import.meta.url).href,
+  ],
+  chikuwa: [1.15, new URL("./media/audio/chikuwa.wav", import.meta.url).href],
   skyBoom: [0.6, new URL("./media/audio/skyBoom.mp3", import.meta.url).href],
   skyChime: [0.24, new URL("./media/audio/skyChime.mp3", import.meta.url).href],
   skyClap: [0.8, new URL("./media/audio/skyClap.mp3", import.meta.url).href],
