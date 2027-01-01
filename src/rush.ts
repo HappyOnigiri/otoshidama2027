@@ -43,9 +43,9 @@ import {
   moonIndex,
   orbitTime,
   roofStart,
-  roofTime,
   spaceIndex,
   thawTime,
+  townStart,
 } from "./rules.ts";
 import { cover, debris, rip, tone } from "./scenes.ts";
 import { backdrop, mel, portrait } from "./assets.ts";
@@ -59,7 +59,6 @@ import {
 } from "./stratosphere.ts";
 import { opening, roofBurst } from "./house.ts";
 import { countHUD } from "./prize.ts";
-const townStart = roofTime + 0.59;
 function townscape(t: number) {
   const start = townStart - 0.07,
     q = cut((t - start) / (7.66 - start)),

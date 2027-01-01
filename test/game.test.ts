@@ -15,6 +15,7 @@ import {
   wallBeats,
   roofStart,
   roofTime,
+  townStart,
   fallDuration,
   cloudTime,
   blazeTime,
@@ -88,7 +89,7 @@ test("武器と配当、経過時間ごとの距離", () => {
     }
   }
 });
-test("壁1枚につき1mずつ4回進み、屋根で82〜99m、町で100m以上になる", () => {
+test("壁1枚につき1mずつ4回進む", () => {
   for (const tier of demos.values()) {
     const g = lottery(0, tier);
     for (const [i, { at }] of wallBeats.entries()) {
@@ -100,11 +101,26 @@ test("壁1枚につき1mずつ4回進み、屋根で82〜99m、町で100m以上�
         assert.equal(distance(g, t), i * 4 + step + 1);
       }
     }
-    assert.equal(distance(g, roofStart), 80);
+    assert.equal(distance(g, roofStart - 0.001), 80);
   }
-  assert.equal(lottery(0, 0).m, 82);
-  assert.equal(levels[0][2], 99);
-  assert.equal(lottery(0, 1).m, 100);
+});
+test("屋根から雲まで最後の壁の速度を保ち、途中で止まる回も同じペースで進む", () => {
+  const flight = lottery(0, 3);
+  assert.equal(distance(flight, townStart), 135);
+  assert.equal(distance(flight, cloudTime), 3776);
+  let previous = 4;
+  for (let t = roofStart; t <= cloudTime; t += 0.075) {
+    const gain = distance(flight, t) - distance(flight, t - 0.075);
+    // 整数表示の切り捨てによる1mの差だけ許す。
+    assert(gain >= 4 && gain >= previous - 1);
+    previous = gain;
+  }
+  for (const tier of [0, 1]) {
+    const g = lottery(0, tier);
+    assert.equal(g.stop, tier === 0 ? 3.87 : townStart);
+    assert.equal(g.m, tier === 0 ? 100 : 135);
+    assert.equal(distance(g, g.stop - 0.075), distance(flight, g.stop - 0.075));
+  }
 });
 test("壁の間隔と破壊音の高さは5枚目と9枚目だけで切り替わる", () => {
   assert.equal(wallBeats.length, 20);

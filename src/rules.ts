@@ -68,8 +68,8 @@ const limits = tools.map(([name]) => {
 });
 // 飛距離はゲーム上のコース。単位は m。行は、到達先・区間の下限・上限・丸め幅。
 const levels: [name: string, min: number, max: number, step: number][] = [
-  ["屋根", 82, 99, 1],
-  ["町の上空", 100, 3775, 1],
+  ["屋根", 100, 134, 1],
+  ["町の上空", 135, 3775, 1],
   ["雲の上", 3776, 99999, 1],
   ["宇宙", 100000, 384399000, 1000],
   ["月", 384400000, 564400000, 100000],
@@ -182,7 +182,8 @@ for (const [count, gap, pitchStep] of [
   }
 }
 const roofStart = last(wallBeats)!.at + 0.075,
-  roofTime = roofStart + 0.1;
+  roofTime = roofStart + 0.1,
+  townStart = roofTime + 0.59;
 const fallDuration = 0.88,
   emptyBeat = 0.17;
 // 8.5拍、7.5拍、6.5拍、6拍、5.5拍、5拍。海王星の時刻は維持する。
@@ -197,12 +198,11 @@ const milestones: [number, number][] = [
       i * 4 + step + 1,
     ]);
   }),
-  [3.88, levels[0][1]],
-  [4.46, 90],
-  [5.23, levels[1][1]],
-  [5.79, 200],
-  [6.83, 500],
-  [7.28, 1000],
+  // 最後の壁の4m/75msを下回らず、雲まで区間ごとの対数増加率を上げる。
+  [3.87, levels[0][1]],
+  [townStart, levels[1][1]],
+  [4.46, 160],
+  [5.79, 500],
   [cloudTime, 3776],
   [orbitTime, 100000],
   [45 * beat, 1000000],
@@ -287,11 +287,13 @@ function distance(g: Flight, t: number) {
     const [s, m] = g.anchors[i - 1],
       [u, n] = g.anchors[i];
     if (t >= u) continue;
-    // 壁の区間は次の加算まで表示を保ち、以降は最後だけ減速する。
+    // 壁の区間は次の加算まで表示を保ち、雲までは停止直前も加速を続ける。
     if (u <= roofTime || m === n) return m;
     const p = between((t - s) / (u - s));
     const k =
-      i === g.anchors.length - 1 && u !== orbitTime ? 1 - (1 - p) ** 2 : p;
+      i === g.anchors.length - 1 && u > cloudTime && u !== orbitTime
+        ? 1 - (1 - p) ** 2
+        : p;
     return Math.min(n - 1, Math.floor(m * (n / m) ** k));
   }
   return g.m;
@@ -366,5 +368,6 @@ export {
   spaceIndex,
   thawTime,
   tools,
+  townStart,
   wallBeats,
 };
