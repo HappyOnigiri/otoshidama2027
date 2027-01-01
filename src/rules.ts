@@ -183,7 +183,8 @@ for (const [count, gap, pitchStep] of [
 }
 const roofStart = last(wallBeats)!.at + 0.075,
   roofTime = roofStart + 0.1,
-  townStart = roofTime + 0.59;
+  townStart = roofTime + 0.59,
+  townCaptionEnd = townStart + 1.32;
 const fallDuration = 0.88,
   emptyBeat = 0.17;
 // 8.5拍、7.5拍、6.5拍、6拍、5.5拍、5拍。海王星の時刻は維持する。
@@ -369,5 +370,6 @@ export {
   thawTime,
   tools,
   townStart,
+  townCaptionEnd,
   wallBeats,
 };

@@ -1,4 +1,4 @@
-.PHONY: run deploy
+.PHONY: run deploy introduce-movie
 
 PORT ?= 5277
 
@@ -14,3 +14,6 @@ deploy:
 		echo "Vercel アカウントが nodemeld-2236 と異なります ($$account)" >&2; exit 1; \
 	fi
 	vercel deploy --prod --yes --scope happyonigiris-projects --project melchamoon-otoshidama2027
+
+introduce-movie: node_modules/.package-lock.json
+	node tools/introduce-movie.ts

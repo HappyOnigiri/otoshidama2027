@@ -44,3 +44,13 @@ git fetch origin refs/heads/main:refs/heads/main
 最後に `git rev-parse main origin/main` の 2 行が一致するか確認する。
 未コミット作業や未送信のコミットがあって同期できない場合は、変更を保持して状況を共有する。
 自分のコミットが main に含まれ、作業が残っていないことを確認してから手動の worktree を片付ける。
+
+## 紹介動画の作成
+
+Google Chrome と、H.264（libx264）・AAC 対応の FFmpeg、ffprobe を用意し、
+リポジトリのルートで `make introduce-movie` を実行する。
+[収録スクリプト](/tools/introduce-movie.ts) が一時ビルドを開き、
+ゲーム音付きの縦長動画（1080 × 1920、30 fps）を `tmp/introduce.mp4` に出力する。
+
+収録用ブラウザで上からマグロ、除夜の鐘、聖剣・初日の出の順に並べ、1.6 秒後に除夜の鐘を選ぶ。
+「家がちっちゃいのだ！」が消える直前まで収録し、最終フレームのセリフを確認してから動画を置き換える。

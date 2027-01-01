@@ -46,6 +46,7 @@ import {
   spaceIndex,
   thawTime,
   townStart,
+  townCaptionEnd,
 } from "./rules.ts";
 import { cover, debris, rip, tone } from "./scenes.ts";
 import { backdrop, mel, portrait } from "./assets.ts";
@@ -530,7 +531,7 @@ function fly(g: Flight, t: number, m: Motion) {
       burstLabel(art.bursts.orbit, t - orbitTime);
     } else if (cloud && t >= cloudTime && t < orbitTime) {
       highSkyCaption(t);
-    } else if (t > townStart + 0.18 && t < townStart + 1.32) {
+    } else if (t > townStart + 0.18 && t < townCaptionEnd) {
       text(
         "家がちっちゃいのだ！",
         cx,

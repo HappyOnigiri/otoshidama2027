@@ -24,7 +24,7 @@
 
 ## ドキュメント索引
 
-- [開発と同期](/docs/development.md)（環境構築、並行作業、push、main の同期時）
+- [開発と同期](/docs/development.md)（環境構築、並行作業、push、main の同期、紹介動画の作成時）
 - [ゲーム仕様と演出](/docs/game.md)（抽選、金額、タイミング、画像・音・フォント、デバッグを変更するとき）
 - [テストと CI](/docs/testing.md)（検査の選択、演出の時間検証、失敗調査、CI の変更時）
 - [Vercel 公開設定](/docs/deployment.md)（ビルド、配信、キャッシュ、公開前の確認時）
