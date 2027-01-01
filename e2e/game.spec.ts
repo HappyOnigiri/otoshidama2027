@@ -41,6 +41,37 @@ test.describe("タイトル画面のタップ", () => {
   });
 });
 
+test("PC表示で3枠とも武器名が描画される", async ({ page, origin }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(origin);
+  await page.locator("#start").click();
+  await expect(page.locator("#screen")).toHaveAttribute("data-mode", "idle");
+
+  // ボタンの読み上げ名だけでは、画面外に描いた文字を検出できない。
+  const outlines = await page
+    .locator("canvas#field")
+    .evaluate((field: HTMLCanvasElement) => {
+      const { width, height } = field;
+      const ctx = field.getContext("2d")!;
+      return [0.16, 0.48, 0.8].map((cx) => {
+        const { data } = ctx.getImageData(
+          (cx - 0.1) * width,
+          0.75 * height,
+          0.2 * width,
+          0.1 * height,
+        );
+        // 武器名の縁取り色 #10142e
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4)
+          if (data[i] === 16 && data[i + 1] === 20 && data[i + 2] === 46)
+            count++;
+        return count;
+      });
+    });
+  for (const count of outlines) expect(count).toBeGreaterThan(100);
+});
+
 test("武器選択からリザルト、保存、リプレイまで", async ({
   page,
   origin,

@@ -344,7 +344,9 @@ function preparePicker(choices: number[], fire: (w: number) => void) {
       p.h,
       () => {
         panelImage(id, p.w, p.h, p.cx - p.left, p.cy - p.top, p.size);
-        panelFront(i, p.cx - p.left, p.cy - p.top, p.size, id);
+        // 武器と名前は画面全体の座標で配置する。
+        c.translate(-p.left, -p.top);
+        panelFront(i, p.cx, p.cy, p.size, id);
       },
       density,
     );
