@@ -9,7 +9,6 @@ import {
   curve,
   display,
   dot,
-  heavy,
   ink,
   jp,
   layer,
@@ -17,7 +16,6 @@ import {
   navy,
   paint,
   plum,
-  red,
   reduce,
   star,
   text,
@@ -25,7 +23,6 @@ import {
 } from "./paint.ts";
 import { PI } from "./physics.ts";
 import { mel } from "./assets.ts";
-const wine = "#771e28";
 function rays(cx: number, cy: number, r: number, col: string, count = 24) {
   layer(cx, cy, 1, 0, () => {
     for (let i = 0; i < count; i++) {
@@ -181,27 +178,28 @@ function logoText(
 }
 function logo(x: number, y: number, s: number) {
   layer(x, y, s, -0.085, () => {
-    layer(-6, -135, 1, 0, () => {
-      line([-158, -12, -105, -12, -105, 25, -165, 25, -150, 5], red);
-      line([158, -12, 105, -12, 105, 25, 165, 25, 150, 5], red);
-      box(-122, -24, 244, 49, 10, wine, "#fff8da", 4);
-      text("2027", 0, -1, 34, "#fff8e7", 211, null, 0, heavy);
-      plum(-130, -9, 16, "#ff5940");
-      plum(130, -9, 16, "#ff5940");
+    layer(0, -55, 0.95, 0, () => {
+      logoText("ぶっ飛び", 0, -48, 99, 457);
+      logoText("お年玉", 0, 65, 117, 434, "gold");
+      for (const [a, b, r] of [
+        [-214, -85, 15],
+        [224, -6, 20],
+        [-211, 69, 14],
+        [161, 26, 12],
+      ]) {
+        star(a, b, r * 1.3, "#71350e");
+        star(a, b, r, "#fff49a");
+      }
+      star(-194, -4, 9, "white");
+      star(111, 75, 9, "white");
     });
-    logoText("ぶっ飛び", 0, -48, 99, 457);
-    logoText("お年玉", 0, 65, 117, 434, "gold");
-    for (let [a, b, s] of [
-      [-222, -107, 17],
-      [233, -7, 21],
-      [-216, 62, 14],
-      [161, 26, 12],
-    ]) {
-      star(a, b, s * 1.32, "#b74810");
-      star(a, b, s, "#fff49a");
-    }
-    star(-194, -4, 9, "white");
-    star(111, 75, 9, "white");
+    layer(0, 99, 1, -0.02, () => {
+      logoText("2027", 0, 0, 72, 250);
+      for (const side of [-1, 1]) {
+        plum(side * 146, 3, 17, "#fa4220");
+        star(side * 171, -8, 9, "#ffce3f");
+      }
+    });
   });
 }
 function catchCopy(x: number, y: number, s: number) {
