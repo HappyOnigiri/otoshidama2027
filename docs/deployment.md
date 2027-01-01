@@ -2,14 +2,14 @@
 
 ## 本番デプロイ
 
-本番 URL は [ぶっ飛びお年玉2027](https://otoshidama2027-gold.vercel.app/)。
+本番 URL は [ぶっ飛びお年玉2027](https://melchamoon-otoshidama2027.vercel.app/)。
 Vercel CLI 69.1.0 で動作確認。ログイン済みの状態でリポジトリのルートから実行する。
 
 ```sh
 make deploy
 ```
 
-現在の作業ツリーの内容を HappyOnigiri の `happyonigiris-projects/otoshidama2027` に公開する。
+現在の作業ツリーの内容を HappyOnigiri の `happyonigiris-projects/melchamoon-otoshidama2027` に公開する。
 未コミットの変更も対象になるため、実行前に `git status` で内容を確認する。
 チームとプロジェクトをコマンドで指定するため、事前の `vercel link` は不要。
 

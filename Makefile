@@ -13,4 +13,4 @@ deploy:
 	if [ "$$account" != nodemeld-2236 ]; then \
 		echo "Vercel アカウントが nodemeld-2236 と異なります ($$account)" >&2; exit 1; \
 	fi
-	vercel deploy --prod --yes --scope happyonigiris-projects --project otoshidama2027
+	vercel deploy --prod --yes --scope happyonigiris-projects --project melchamoon-otoshidama2027
